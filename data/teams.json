@@ -9,26 +9,10 @@
    "league": "Big 12"
   },
   {
-   "id": "tennessee-volunteers-2026",
-   "file": "data/teams/tennessee-volunteers-2026.json",
-   "name": "Tennessee Volunteers",
-   "season": "2026",
-   "sport": "College Football",
-   "league": "SEC"
-  },
-  {
    "id": "tennessee-volunteers-2027",
    "file": "data/teams/tennessee-volunteers-2027.json",
    "name": "Tennessee Volunteers",
    "season": "2027",
-   "sport": "College Football",
-   "league": "SEC"
-  },
-  {
-   "id": "vanderbilt-commodores-2026",
-   "file": "data/teams/vanderbilt-commodores-2026.json",
-   "name": "Vanderbilt Commodores",
-   "season": "2026",
    "sport": "College Football",
    "league": "SEC"
   },
@@ -39,14 +23,6 @@
    "season": "2027",
    "sport": "College Football",
    "league": "SEC"
-  },
-  {
-   "id": "washington-state-cougars-2026",
-   "file": "data/teams/washington-state-cougars-2026.json",
-   "name": "Washington State Cougars",
-   "season": "2026",
-   "sport": "College Football",
-   "league": "Pac-12"
   },
   {
    "id": "washington-state-cougars-2027",
