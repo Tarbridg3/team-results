@@ -19,7 +19,7 @@
     set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
 
-  let index = [], team = null, published = null, filter = "all", toastTimer = null;
+  let index = [], ABBR = {}, team = null, published = null, filter = "all", toastTimer = null;
 
   /* ---------- record rules ---------- */
   const fmtOf = t => t.recordFormat || (t.allowDraws ? "W-D-L" : "W-L");
@@ -122,16 +122,27 @@
   }
 
   /* ---------- schedule ---------- */
+  const abbrOf = name => ABBR[name] || initials(name);
+  // Which side our team's box goes on: home team on the right, except soccer (home on the left).
+  function teamOnLeft(t, g) {
+    const homeRight = t.sport !== "Soccer";
+    return g.site === "Home" ? !homeRight : g.site === "Away" ? homeRight : true;
+  }
   function editorHTML(t, g, i) {
     const f = fmtOf(t);
     const v = x => typeof x === "number" ? x : "";
     const cls = isOTL(t, g) ? "OTL" : isPlayed(g) ? g.result : "U";
+    const us = t.shortName || abbrOf(t.name);
+    const them = g.opponent && g.opponent !== "TBD" ? (g.oppAbbr || abbrOf(g.opponent)) : "OPP";
+    const homeTag = (isUs) => (g.site === "Home" && isUs) || (g.site === "Away" && !isUs) ? `<i class="h" title="Home team">H</i>` : "";
+    const box = (isUs) => `<label class="sbox${isUs ? " us" : ""}"><span class="abbr">${esc(isUs ? us : them)}${homeTag(isUs)}</span>
+      <input class="score" type="number" min="0" step="1" inputmode="numeric" name="${isUs ? "team" : "opp"}" value="${v(isUs ? g.teamScore : g.oppScore)}" placeholder=" "
+        aria-label="${esc(isUs ? t.name : oppName(g))} score" title="${esc(isUs ? t.name : oppName(g))} — click to edit"></label>`;
+    const left = teamOnLeft(t, g);
     return `<form class="editor" data-i="${i}" onsubmit="return false">
-      <input class="score" type="number" min="0" step="1" inputmode="numeric" name="team" value="${v(g.teamScore)}" placeholder=" " aria-label="${esc(t.name)} score" title="${esc(t.name)} score — click to edit">
-      <span class="dash" aria-hidden="true">–</span>
-      <input class="score" type="number" min="0" step="1" inputmode="numeric" name="opp" value="${v(g.oppScore)}" placeholder=" " aria-label="${esc(oppName(g))} score" title="${esc(oppName(g))} score — click to edit">
-      ${f === "W-L-OTL" ? `<select name="decision" aria-label="How the game ended" title="Final, overtime or shootout">
-          <option value="">&nbsp;</option><option value="OT"${g.decision === "OT" ? " selected" : ""}>OT</option><option value="SO"${g.decision === "SO" ? " selected" : ""}>SO</option></select>` : ""}
+      ${box(left)}<span class="dash" aria-hidden="true">–</span>${box(!left)}
+      ${f === "W-L-OTL" ? `<label class="sbox"><span class="abbr">&nbsp;</span><select name="decision" aria-label="How the game ended" title="Final, overtime or shootout">
+          <option value="">&nbsp;</option><option value="OT"${g.decision === "OT" ? " selected" : ""}>OT</option><option value="SO"${g.decision === "SO" ? " selected" : ""}>SO</option></select></label>` : ""}
       <span class="chip ${cls}" data-chip>${isPlayed(g) ? chipText(t, g) : "–"}</span>
       <span class="msg" aria-live="polite"></span></form>`;
   }
@@ -302,6 +313,30 @@
   }
 
   /* ---------- render ---------- */
+  function standingsHTML(t, s) {
+    const st = t.standings; if (!st || !st.rows) return "";
+    const rows = st.rows.map(r => ({ ...r }));
+    const byName = Object.fromEntries(rows.map(r => [r.team, r]));
+    const self = byName[t.name];
+    if (self) Object.assign(self, { gp: s.overall.GP, w: s.overall.W, l: s.overall.L, otl: s.overall.OTL, gf: s.pf, ga: s.pa });
+    // division rivals: add games played against us after the standings date
+    t.games.filter(g => isPlayed(g) && hasScore(g) && g.date > st.asOf && g.stage !== "Postseason" && byName[g.opponent]).forEach(g => {
+      const r = byName[g.opponent];
+      r.gp++; r.gf += g.oppScore; r.ga += g.teamScore;
+      if (g.result === "L") r.w++; else if (g.decision) r.otl++; else r.l++;
+    });
+    rows.forEach(r => r.pts = 2 * r.w + r.otl);
+    rows.sort((a, b) => b.pts - a.pts || a.gp - b.gp || b.w - a.w);
+    const asOf = fmtDate(st.asOf, { month: "short", day: "numeric", year: "numeric" });
+    return `<div><h2>${esc(st.title || "Standings")}</h2><div class="card tablewrap standings"><table>
+      <thead><tr><th>#</th><th>Team</th><th class="n">GP</th><th class="n">W</th><th class="n">L</th><th class="n">OTL</th><th class="n">PTS</th><th class="n">DIFF</th></tr></thead>
+      <tbody>${rows.map((r, k) => `<tr class="${r.team === t.name ? "me" : ""}"><td class="rk">${k + 1}</td>
+        <td><span class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ""}<span class="full">${esc(r.team)}</span><span class="ab">${esc(abbrOf(r.team))}</span></span></td>
+        <td class="n">${r.gp}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.otl}</td><td class="n"><b>${r.pts}</b></td>
+        <td class="n">${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td></tr>`).join("")}</tbody></table>
+      <p class="foot-note">${esc(t.shortName || t.name)} update with the scores on this page. Other teams as of ${esc(asOf)}, plus their games against ${esc(t.shortName || t.name)} since then.</p></div></div>`;
+  }
+
   function summaryHTML(t) {
     const s = computeStats(t), f = fmtOf(t), pts = hasPoints(t);
     const form = t.games.filter(isPlayed).slice(-5);
@@ -348,7 +383,7 @@
         <tbody>${s.months.map(m => `<tr><td>${m.label}</td>${mcols.map(c => `<td class="n">${m.r[c]}</td>`).join("")}<td class="n">${pts ? m.r.pts : pct(m.r.W, m.r.GP)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
         <tr><td><b>Season</b></td>${mcols.map(c => `<td class="n"><b>${s.overall[c]}</b></td>`).join("")}<td class="n"><b>${pts ? s.overall.pts : pct(s.overall.W, s.overall.GP)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
         </tbody></table>` : `<p class="notes">No results entered yet — this fills in as games are played.</p>`}</div></div>
-      <div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>
+      ${t.standings ? standingsHTML(t, s) : `<div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>`}
     </section>` };
   }
 
@@ -427,7 +462,8 @@
       store.set(editKey(), null); applyEdits(); render(true); status("Unsaved scores discarded.");
     });
     const onEdit = e => {
-      const form = e.target.closest("form.editor"); if (!form) return;
+      const form = e.target.closest("form.editor");
+      if (!form || !form.isConnected || !published.games[+form.dataset.i]) return;   // ignore events from a page we just left
       readEditor(form); applyEdits(); refreshSummary(); refreshRow(+form.dataset.i); refreshRecs();
     };
     $("#games").addEventListener("input", onEdit);
@@ -461,6 +497,7 @@
   async function init() {
     try {
       index = (await (await fetch("data/teams.json", { cache: "no-cache" })).json()).teams;
+      try { ABBR = await (await fetch("data/abbreviations.json", { cache: "no-cache" })).json(); } catch (e) { ABBR = {}; }
     } catch (e) {
       app.innerHTML = `<p class="error">Couldn't load data/teams.json. Open the site through GitHub Pages or a local web server (see README).</p>`; return;
     }

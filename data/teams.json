@@ -63,6 +63,14 @@
    "season": "2026-27",
    "sport": "Hockey",
    "league": "NHL"
+  },
+  {
+   "id": "nashville-sc-2027-sprint",
+   "file": "data/teams/nashville-sc-2027-sprint.json",
+   "name": "Nashville SC",
+   "season": "2027 Sprint",
+   "sport": "Soccer",
+   "league": "MLS"
   }
  ]
 }

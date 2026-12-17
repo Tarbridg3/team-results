@@ -187,3 +187,20 @@ main{padding-bottom:90px}
 .dlg .chk{font-size:13px;display:flex;gap:6px;align-items:center}
 .dlg .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #pendingCount{white-space:nowrap}
+
+/* labelled score boxes */
+.editor .sbox{display:flex;flex-direction:column;align-items:center;gap:1px;margin:0}
+.editor .abbr{font:700 10px var(--body);letter-spacing:.6px;color:var(--ink2);text-transform:uppercase;line-height:1.1;white-space:nowrap}
+.editor .sbox.us .abbr{color:var(--ink)}
+.editor .abbr .h{font-style:normal;font-size:8.5px;margin-left:3px;padding:0 3px;border-radius:3px;background:var(--line);color:var(--ink2);vertical-align:1px}
+.editor .dash{align-self:flex-end;padding-bottom:4px}
+.editor > .chip{align-self:flex-end;margin-bottom:5px}
+/* standings */
+.standings td,.standings th{padding:8px 10px}
+.standings .rk{color:var(--ink2);width:28px}
+.standings .tm{display:flex;align-items:center;gap:8px;font-weight:600}
+.standings .tm img{width:24px;height:24px;object-fit:contain}
+.standings .tm .ab{display:none}
+.standings tr.me td{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.standings .foot-note{font-size:12px;color:var(--ink2);margin:0;padding:10px 12px;border-top:1px solid var(--line)}
+@media (max-width:640px){.standings .tm .full{display:none}.standings .tm .ab{display:inline}}

@@ -21,7 +21,8 @@ Each team has its own link: `…/team-results/#nashville-sc-2026`.
 | `data/teams.json` | The list of teams shown in the team picker |
 | `data/teams/<id>.json` | One file per team-season: details, colors, notes and every game |
 | `logos/` | Logos from the Tarbridg3/Logos repo (MLS, USL, MLB, NFL, NHL, Premier League) plus the college logos that were in the workbook |
-| `data/site.json` | The GitHub repository that edit mode saves to |
+| `data/site.json` | The GitHub repository that score changes are saved to |
+| `data/abbreviations.json` | Short team codes shown over the score boxes (add new teams here) |
 | `tools/add_team.py` | Turns a CSV schedule into a team file and adds it to the picker |
 | `templates/team-template.csv` | A blank-ish schedule to copy |
 
@@ -69,6 +70,17 @@ The script finds logos in `logos/` by team name; anything it can't match shows t
   "venue": null, "note": null,
   "logo": "logos/mls-logos/new-england-revolution-2022-pres.webp"
 }
+```
+
+Score boxes show each team's code (from `data/abbreviations.json`) with an **H** on the home team. The home team's box is on the right, except in soccer, where it's on the left.
+
+## Standings (optional)
+
+A team file can carry a `standings` block, which replaces "About this season". The team's own row is calculated from its games; the other rows are as of `asOf`, plus any later games against this team:
+
+```jsonc
+"standings": { "title": "Pacific Division", "asOf": "2026-12-16",
+  "rows": [ { "team": "Edmonton Oilers", "logo": "logos/...", "gp": 36, "w": 24, "l": 8, "otl": 4, "gf": 130, "ga": 100 } ] }
 ```
 
 Logos are trademarks of their respective clubs and schools.

@@ -16,10 +16,7 @@
   "accent": "#A2AAAD"
  },
  "logo": "logos/nhl-logos/los-angeles-kings-2025-pres.webp",
- "notes": [
-  "NHL regular season (84 games: 42 home, 42 away). Wins are worth 2 points; overtime and shootout losses (OTL) are worth 1.",
-  "Source: Hockey-Reference 2026-27 Kings schedule and results, through the Dec. 15 game at Detroit. Dates are subject to change."
- ],
+ "notes": [],
  "games": [
   {
    "game": 1,
@@ -1281,5 +1278,92 @@
    "note": null,
    "logo": "logos/nhl-logos/vegas-golden-knights-primary-2018.webp"
   }
- ]
+ ],
+ "standings": {
+  "title": "Pacific Division",
+  "asOf": "2026-12-16",
+  "source": "Hockey-Reference 2026-27 NHL standings, through games of Dec. 16, 2026",
+  "rows": [
+   {
+    "team": "Edmonton Oilers",
+    "logo": "logos/nhl-logos/edmonton-oilers-2023-pres.webp",
+    "gp": 36,
+    "w": 24,
+    "l": 8,
+    "otl": 4,
+    "gf": 130,
+    "ga": 100
+   },
+   {
+    "team": "Vegas Golden Knights",
+    "logo": "logos/nhl-logos/vegas-golden-knights-primary-2018.webp",
+    "gp": 35,
+    "w": 19,
+    "l": 8,
+    "otl": 8,
+    "gf": 122,
+    "ga": 107
+   },
+   {
+    "team": "Anaheim Ducks",
+    "logo": "logos/nhl-logos/anaheim-ducks-2025-pres.webp",
+    "gp": 36,
+    "w": 17,
+    "l": 16,
+    "otl": 3,
+    "gf": 133,
+    "ga": 134
+   },
+   {
+    "team": "San Jose Sharks",
+    "logo": "logos/nhl-logos/san-jose-sharks-2009-pres.webp",
+    "gp": 38,
+    "w": 17,
+    "l": 18,
+    "otl": 3,
+    "gf": 110,
+    "ga": 145
+   },
+   {
+    "team": "Seattle Kraken",
+    "logo": "logos/nhl-logos/seattle-kraken-2021-pres.webp",
+    "gp": 32,
+    "w": 15,
+    "l": 13,
+    "otl": 4,
+    "gf": 109,
+    "ga": 114
+   },
+   {
+    "team": "Calgary Flames",
+    "logo": "logos/nhl-logos/calgary-flames-2021-pres-1.webp",
+    "gp": 35,
+    "w": 14,
+    "l": 18,
+    "otl": 3,
+    "gf": 88,
+    "ga": 125
+   },
+   {
+    "team": "Los Angeles Kings",
+    "logo": "logos/nhl-logos/los-angeles-kings-2025-pres.webp",
+    "gp": 31,
+    "w": 13,
+    "l": 16,
+    "otl": 2,
+    "gf": 91,
+    "ga": 101
+   },
+   {
+    "team": "Vancouver Canucks",
+    "logo": "logos/nhl-logos/vancouver-canucks-2020-pres.webp",
+    "gp": 37,
+    "w": 7,
+    "l": 28,
+    "otl": 2,
+    "gf": 96,
+    "ga": 162
+   }
+  ]
+ }
 }
