@@ -201,6 +201,13 @@ main{padding-bottom:90px}
 .standings .tm{display:flex;align-items:center;gap:8px;font-weight:600}
 .standings .tm img{width:24px;height:24px;object-fit:contain}
 .standings .tm .ab{display:none}
-.standings tr.me td{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.standings tr.me td{background:color-mix(in srgb,var(--dark) 12%,transparent);font-weight:700}
 .standings .foot-note{font-size:12px;color:var(--ink2);margin:0;padding:10px 12px;border-top:1px solid var(--line)}
 @media (max-width:640px){.standings .tm .full{display:none}.standings .tm .ab{display:inline}}
+.standings .rk{border-left:4px solid transparent}
+.standings .rk.z1{border-left-color:var(--win)}.standings .rk.z2{border-left-color:#2F6FDE}.standings .rk.z3{border-left-color:var(--loss)}
+.standings .nologo{display:inline-block;width:24px}
+.zones{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);padding:10px 12px 0;border-top:1px solid var(--line)}
+.zones i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.zones i.z1{background:var(--win)}.zones i.z2{background:#2F6FDE}.zones i.z3{background:var(--loss)}
+.zones + .foot-note{border-top:0}

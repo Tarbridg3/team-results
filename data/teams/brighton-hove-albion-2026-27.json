@@ -591,5 +591,225 @@
    "note": null,
    "logo": "logos/pl-logos/arsenal.png"
   }
- ]
+ ],
+ "standings": {
+  "title": "Premier League",
+  "asOf": "2026-12-14",
+  "source": "Football Web Pages Premier League table, updated Dec. 14, 2026",
+  "zones": [
+   {
+    "to": 4,
+    "label": "Champions League",
+    "cls": "z1"
+   },
+   {
+    "from": 18,
+    "to": 20,
+    "label": "Relegation",
+    "cls": "z3"
+   }
+  ],
+  "rows": [
+   {
+    "team": "Arsenal",
+    "gp": 15,
+    "w": 10,
+    "d": 4,
+    "l": 1,
+    "gf": 25,
+    "ga": 12,
+    "logo": "logos/pl-logos/arsenal.png"
+   },
+   {
+    "team": "Manchester City",
+    "gp": 15,
+    "w": 8,
+    "d": 4,
+    "l": 3,
+    "gf": 30,
+    "ga": 20,
+    "logo": "logos/pl-logos/manchester-city.png"
+   },
+   {
+    "team": "Brighton & Hove Albion",
+    "gp": 15,
+    "w": 8,
+    "d": 3,
+    "l": 4,
+    "gf": 28,
+    "ga": 11,
+    "logo": "logos/pl-logos/brighton.png"
+   },
+   {
+    "team": "Liverpool",
+    "gp": 15,
+    "w": 7,
+    "d": 5,
+    "l": 3,
+    "gf": 21,
+    "ga": 15,
+    "logo": "logos/pl-logos/liverpool.png"
+   },
+   {
+    "team": "Brentford",
+    "gp": 15,
+    "w": 6,
+    "d": 7,
+    "l": 2,
+    "gf": 28,
+    "ga": 13,
+    "logo": "logos/pl-logos/brentford.png"
+   },
+   {
+    "team": "Hull City",
+    "gp": 15,
+    "w": 6,
+    "d": 6,
+    "l": 3,
+    "gf": 21,
+    "ga": 14,
+    "logo": "logos/pl-logos/hull-city.png"
+   },
+   {
+    "team": "Leeds United",
+    "gp": 15,
+    "w": 6,
+    "d": 6,
+    "l": 3,
+    "gf": 19,
+    "ga": 12,
+    "logo": "logos/pl-logos/leeds-united.png"
+   },
+   {
+    "team": "Chelsea",
+    "gp": 15,
+    "w": 7,
+    "d": 2,
+    "l": 6,
+    "gf": 30,
+    "ga": 27,
+    "logo": "logos/pl-logos/chelsea.png"
+   },
+   {
+    "team": "Aston Villa",
+    "gp": 15,
+    "w": 5,
+    "d": 7,
+    "l": 3,
+    "gf": 27,
+    "ga": 23,
+    "logo": "logos/pl-logos/aston-villa.png"
+   },
+   {
+    "team": "Newcastle United",
+    "gp": 15,
+    "w": 6,
+    "d": 4,
+    "l": 5,
+    "gf": 21,
+    "ga": 20,
+    "logo": "logos/pl-logos/newcastle.png"
+   },
+   {
+    "team": "AFC Bournemouth",
+    "gp": 15,
+    "w": 6,
+    "d": 4,
+    "l": 5,
+    "gf": 21,
+    "ga": 21,
+    "logo": "logos/pl-logos/bournemouth.png"
+   },
+   {
+    "team": "Tottenham Hotspur",
+    "gp": 15,
+    "w": 5,
+    "d": 5,
+    "l": 5,
+    "gf": 16,
+    "ga": 15,
+    "logo": "logos/pl-logos/tottenham.png"
+   },
+   {
+    "team": "Everton",
+    "gp": 15,
+    "w": 4,
+    "d": 6,
+    "l": 5,
+    "gf": 17,
+    "ga": 21,
+    "logo": "logos/pl-logos/everton.png"
+   },
+   {
+    "team": "Nottingham Forest",
+    "gp": 15,
+    "w": 3,
+    "d": 6,
+    "l": 6,
+    "gf": 15,
+    "ga": 20,
+    "logo": "logos/pl-logos/nottingham-forest.png"
+   },
+   {
+    "team": "Coventry City",
+    "gp": 15,
+    "w": 5,
+    "d": 0,
+    "l": 10,
+    "gf": 16,
+    "ga": 33,
+    "logo": "logos/pl-logos/coventry-city.png"
+   },
+   {
+    "team": "Fulham",
+    "gp": 15,
+    "w": 2,
+    "d": 7,
+    "l": 6,
+    "gf": 15,
+    "ga": 20,
+    "logo": "logos/pl-logos/fulham.png"
+   },
+   {
+    "team": "Sunderland",
+    "gp": 15,
+    "w": 3,
+    "d": 4,
+    "l": 8,
+    "gf": 12,
+    "ga": 23,
+    "logo": "logos/pl-logos/sunderland.png"
+   },
+   {
+    "team": "Ipswich Town",
+    "gp": 15,
+    "w": 3,
+    "d": 3,
+    "l": 9,
+    "gf": 18,
+    "ga": 31,
+    "logo": "logos/pl-logos/ipswich.png"
+   },
+   {
+    "team": "Manchester United",
+    "gp": 15,
+    "w": 2,
+    "d": 5,
+    "l": 8,
+    "gf": 19,
+    "ga": 32,
+    "logo": "logos/pl-logos/manchester-united.png"
+   },
+   {
+    "team": "Crystal Palace",
+    "gp": 15,
+    "w": 3,
+    "d": 2,
+    "l": 10,
+    "gf": 20,
+    "ga": 36,
+    "logo": "logos/pl-logos/crystal-palace.png"
+   }
+  ]
+ }
 }

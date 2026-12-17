@@ -315,26 +315,35 @@
   /* ---------- render ---------- */
   function standingsHTML(t, s) {
     const st = t.standings; if (!st || !st.rows) return "";
-    const rows = st.rows.map(r => ({ ...r }));
+    const hockey = fmtOf(t) === "W-L-OTL";
+    const rows = st.rows.map(r => ({ d: 0, otl: 0, adj: 0, ...r }));
     const byName = Object.fromEntries(rows.map(r => [r.team, r]));
     const self = byName[t.name];
-    if (self) Object.assign(self, { gp: s.overall.GP, w: s.overall.W, l: s.overall.L, otl: s.overall.OTL, gf: s.pf, ga: s.pa });
-    // division rivals: add games played against us after the standings date
+    if (self) Object.assign(self, { gp: s.overall.GP, w: s.overall.W, d: s.overall.D, l: s.overall.L, otl: s.overall.OTL, gf: s.pf, ga: s.pa });
+    // opponents in the table: add their games against us played after the table's date
     t.games.filter(g => isPlayed(g) && hasScore(g) && g.date > st.asOf && g.stage !== "Postseason" && byName[g.opponent]).forEach(g => {
       const r = byName[g.opponent];
       r.gp++; r.gf += g.oppScore; r.ga += g.teamScore;
-      if (g.result === "L") r.w++; else if (g.decision) r.otl++; else r.l++;
+      if (g.result === "L") r.w++; else if (g.result === "D") r.d++; else if (hockey && g.decision) r.otl++; else r.l++;
     });
-    rows.forEach(r => r.pts = 2 * r.w + r.otl);
-    rows.sort((a, b) => b.pts - a.pts || a.gp - b.gp || b.w - a.w);
+    rows.forEach(r => r.pts = (hockey ? 2 * r.w + r.otl : 3 * r.w + r.d) + r.adj);
+    rows.sort(hockey ? (a, b) => b.pts - a.pts || a.gp - b.gp || b.w - a.w
+                     : (a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+    const zone = k => (st.zones || []).find(z => k >= (z.from || 1) && k <= z.to);
+    const cols = hockey ? ["GP", "W", "L", "OTL", "PTS", "DIFF"] : ["P", "W", "D", "L", "GD", "PTS"];
+    const cells = r => hockey
+      ? [r.gp, r.w, r.l, r.otl, `<b>${r.pts}</b>`, (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga)]
+      : [r.gp, r.w, r.d, r.l, (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga), `<b>${r.pts}</b>${r.adj ? "*" : ""}`];
     const asOf = fmtDate(st.asOf, { month: "short", day: "numeric", year: "numeric" });
+    const us = esc(t.shortName || t.name);
     return `<div><h2>${esc(st.title || "Standings")}</h2><div class="card tablewrap standings"><table>
-      <thead><tr><th>#</th><th>Team</th><th class="n">GP</th><th class="n">W</th><th class="n">L</th><th class="n">OTL</th><th class="n">PTS</th><th class="n">DIFF</th></tr></thead>
-      <tbody>${rows.map((r, k) => `<tr class="${r.team === t.name ? "me" : ""}"><td class="rk">${k + 1}</td>
-        <td><span class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ""}<span class="full">${esc(r.team)}</span><span class="ab">${esc(abbrOf(r.team))}</span></span></td>
-        <td class="n">${r.gp}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.otl}</td><td class="n"><b>${r.pts}</b></td>
-        <td class="n">${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td></tr>`).join("")}</tbody></table>
-      <p class="foot-note">${esc(t.shortName || t.name)} update with the scores on this page. Other teams as of ${esc(asOf)}, plus their games against ${esc(t.shortName || t.name)} since then.</p></div></div>`;
+      <thead><tr><th>#</th><th>Team</th>${cols.map(c => `<th class="n">${c}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r, k) => { const z = zone(k + 1); return `<tr class="${r.team === t.name ? "me" : ""}">
+        <td class="rk${z ? " " + z.cls : ""}" ${z ? `title="${esc(z.label)}"` : ""}>${k + 1}</td>
+        <td><span class="tm">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : `<span class="nologo"></span>`}<span class="full">${esc(r.team)}</span><span class="ab">${esc(abbrOf(r.team))}</span></span></td>
+        ${cells(r).map(c => `<td class="n">${c}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
+      ${st.zones && st.zones.length ? `<div class="zones">${st.zones.map(z => `<span><i class="${z.cls}"></i>${esc(z.label)}</span>`).join("")}</div>` : ""}
+      <p class="foot-note">${us} update with the scores on this page. Other teams as of ${esc(asOf)}, plus their games against ${us} since then.${st.footnote ? ` * ${esc(st.footnote)}` : ""}</p></div></div>`;
   }
 
   function summaryHTML(t) {
