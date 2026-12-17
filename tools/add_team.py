@@ -10,7 +10,7 @@ Usage (run from the site's top folder):
 CSV columns (header row required; only date, site and opponent are needed for an
 unplayed game):
     game, date (YYYY-MM-DD or TBD), site (Home/Away/Neutral), opponent,
-    result (W/L/D or blank), team_score, opp_score,
+    result (W/L/D or blank), team_score, opp_score, decision (OT or SO, optional),
     stage (blank = Regular season, or Postseason), venue, note, logo
 
 If the logo column is blank the script looks in logos/ for a file whose name
@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--logo", default=None)
     ap.add_argument("--score-label", default="Points", help="Goals, Runs, Points ...")
     ap.add_argument("--draws", default="no", help="yes if the sport has draws/ties (adds 3/1 points)")
+    ap.add_argument("--hockey", action="store_true", help="NHL-style W-L-OTL record: 2 pts per win, 1 per overtime/shootout loss")
     ap.add_argument("--note", action="append", default=[], help="a line for 'About this season' (repeatable)")
     a = ap.parse_args()
     draws = a.draws.lower().startswith("y")
@@ -67,6 +68,7 @@ def main():
                 result=res if res in ("W", "L", "D") else None,
                 teamScore=num(row.get("team_score")), oppScore=num(row.get("opp_score")),
                 stage=row.get("stage") or "Regular season",
+                decision=(row.get("decision") or "").upper() or None,
                 venue=row.get("venue") or None, note=row.get("note") or None,
                 logo=row.get("logo") or find_logo(row.get("opponent"))))
     dated = sorted([g for g in games if g["date"]], key=lambda g: g["date"])
@@ -74,7 +76,10 @@ def main():
 
     tid = slug(f"{a.name}-{a.season}")
     doc = dict(id=tid, name=a.name, shortName=a.short, sport=a.sport, league=a.league, season=a.season,
-               allowDraws=draws, pointsForWin=3 if draws else None, pointsForDraw=1 if draws else None,
+               allowDraws=draws, pointsForWin=3 if draws else (2 if a.hockey else None),
+               pointsForDraw=1 if draws else None,
+               recordFormat="W-L-OTL" if a.hockey else ("W-D-L" if draws else "W-L"),
+               pointsForOTL=1 if a.hockey else None,
                scoreLabel=a.score_label, colors=dict(dark=a.dark, accent=a.accent),
                logo=a.logo or find_logo(a.name), notes=a.note, games=games)
     os.makedirs("data/teams", exist_ok=True)

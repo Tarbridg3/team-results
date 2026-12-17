@@ -21,10 +21,21 @@ Each team has its own link: `…/team-results/#nashville-sc-2026`.
 | `data/teams.json` | The list of teams shown in the team picker |
 | `data/teams/<id>.json` | One file per team-season: details, colors, notes and every game |
 | `logos/` | Logos from the Tarbridg3/Logos repo (MLS, USL, MLB, NFL, NHL, Premier League) plus the college logos that were in the workbook |
+| `data/site.json` | The GitHub repository that edit mode saves to |
 | `tools/add_team.py` | Turns a CSV schedule into a team file and adds it to the picker |
 | `templates/team-template.csv` | A blank-ish schedule to copy |
 
-All records, points, streaks and monthly tables are calculated in the browser from the games list, so updating a result is just changing `result`, `teamScore` and `oppScore` in that team's JSON file.
+All records, points, streaks and monthly tables are calculated in the browser from the games list, so updating a result is just changing `result`, `teamScore` and `oppScore` in that team's JSON file — or use edit mode below.
+
+## Enter results on the site (edit mode)
+
+1. Open a team and click **✎ Edit results** above the schedule. Every game without a result gets score boxes (hockey also has an *End* box for OT or SO).
+2. Type the final score. The win or loss is worked out from the score, and the record, points and chart update straight away. What you type is kept in that browser until you save it.
+3. Click **Save to GitHub** to make it public. The first time, paste a GitHub fine-grained token (the dialog explains how to make one: pick only this repository, with *Contents: Read and write*). The site writes the results into the team's file in the repository, and GitHub Pages shows them to everyone about a minute later.
+
+**Download file** gives you the updated team file instead, if you'd rather upload it to GitHub yourself. **Discard** throws away results you haven't saved. Visitors can't change the public site: without the token their edits stay in their own browser.
+
+Which repository the site saves to is set in `data/site.json`.
 
 ## Add a team (any sport)
 
@@ -36,6 +47,8 @@ python3 tools/add_team.py my-team.csv --name "Nashville Predators" --short NSH \
   --sport Hockey --league NHL --season 2026-27 \
   --dark "#041E42" --accent "#FFB81C" --score-label Goals --draws no
 ```
+
+For NHL-style W-L-OTL records add `--hockey` and put `OT` or `SO` in the `decision` column for games that went past regulation.
 
 The script finds logos in `logos/` by team name; anything it can't match shows the team's initials. Use `--draws yes` for sports with draws (adds the 3-point/1-point table).
 
@@ -51,6 +64,7 @@ The script finds logos in `logos/` by team name; anything it can't match shows t
   "opponent": "New England Revolution",
   "result": "W",                  // W, L, D or null if not played
   "teamScore": 4, "oppScore": 1,
+  "decision": null,               // hockey: "OT" or "SO" when the game went past regulation
   "stage": "Regular season",      // or "Postseason" (kept out of the season record)
   "venue": null, "note": null,
   "logo": "logos/mls-logos/new-england-revolution-2022-pres.webp"

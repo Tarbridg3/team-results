@@ -1,6 +1,7 @@
 /* Team Results Tracker — reads data/teams.json and data/teams/<id>.json.
-   All records, streaks and monthly splits are calculated here from the games list,
-   so adding or updating a team only means editing JSON. */
+   All records, points, streaks and monthly splits are calculated here from the games list.
+   Edit mode lets you enter results for games that don't have one yet: changes are kept in
+   this browser right away, and "Save to GitHub" writes them into the team's JSON file. */
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -13,31 +14,41 @@
   const hasScore = g => typeof g.teamScore === "number" && typeof g.oppScore === "number";
   const pct = (w, n) => n ? (w / n).toFixed(3).replace(/^0/, "") : "—";
   const initials = s => String(s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 3).map(w => w[0]).join("").toUpperCase() || "?";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  };
 
-  let index = [], team = null, filter = "all";
+  let index = [], team = null, published = null, filter = "all", editing = false;
 
-  /* ---------- stats ---------- */
-  function record(games, draws) {
-    const r = { W: 0, D: 0, L: 0 };
-    games.forEach(g => { if (isPlayed(g)) r[g.result]++; });
-    r.GP = r.W + r.D + r.L;
-    r.text = draws ? `${r.W}-${r.D}-${r.L}` : `${r.W}-${r.L}`;
+  /* ---------- record rules ---------- */
+  const fmtOf = t => t.recordFormat || (t.allowDraws ? "W-D-L" : "W-L");
+  const isOTL = (t, g) => fmtOf(t) === "W-L-OTL" && g.result === "L" && !!g.decision;
+  const hasPoints = t => fmtOf(t) !== "W-L";
+  function record(games, t) {
+    const r = { W: 0, D: 0, L: 0, OTL: 0 };
+    games.forEach(g => { if (!isPlayed(g)) return; if (isOTL(t, g)) r.OTL++; else r[g.result]++; });
+    r.GP = r.W + r.D + r.L + r.OTL;
+    const f = fmtOf(t);
+    r.text = f === "W-D-L" ? `${r.W}-${r.D}-${r.L}` : f === "W-L-OTL" ? `${r.W}-${r.L}-${r.OTL}` : `${r.W}-${r.L}`;
+    r.pts = f === "W-D-L" ? r.W * (t.pointsForWin ?? 3) + r.D * (t.pointsForDraw ?? 1)
+      : f === "W-L-OTL" ? r.W * (t.pointsForWin ?? 2) + r.OTL * (t.pointsForOTL ?? 1) : null;
     return r;
   }
+  const chipText = (t, g) => isOTL(t, g) ? "OTL" : g.result;
+
+  /* ---------- stats ---------- */
   function computeStats(t) {
     const reg = t.games.filter(g => g.stage !== "Postseason");
     const post = t.games.filter(g => g.stage === "Postseason");
-    const d = t.allowDraws;
-    const s = { overall: record(reg, d), post: record(post, d) };
-    ["Home", "Away", "Neutral"].forEach(k => s[k] = record(reg.filter(g => g.site === k), d));
-    if (d) s.points = s.overall.W * (t.pointsForWin ?? 3) + s.overall.D * (t.pointsForDraw ?? 1);
+    const s = { overall: record(reg, t), post: record(post, t) };
+    ["Home", "Away", "Neutral"].forEach(k => s[k] = record(reg.filter(g => g.site === k), t));
     const scored = reg.filter(g => isPlayed(g) && hasScore(g));
     s.pf = scored.reduce((a, g) => a + g.teamScore, 0);
     s.pa = scored.reduce((a, g) => a + g.oppScore, 0);
     s.scoredGames = scored.length;
-    // streaks (a game with no result breaks the streak, like the workbook)
     let w = 0, l = 0, u = 0; s.maxW = s.maxL = s.maxU = 0;
-    reg.forEach(g => {
+    reg.forEach(g => {   // a game with no result breaks a streak
       w = g.result === "W" ? w + 1 : 0; l = g.result === "L" ? l + 1 : 0;
       u = (g.result === "W" || g.result === "D") ? u + 1 : 0;
       s.maxW = Math.max(s.maxW, w); s.maxL = Math.max(s.maxL, l); s.maxU = Math.max(s.maxU, u);
@@ -50,7 +61,6 @@
     }
     s.best = scored.filter(g => g.result === "W").sort((a, b) => (b.teamScore - b.oppScore) - (a.teamScore - a.oppScore))[0];
     s.most = scored.slice().sort((a, b) => b.teamScore - a.teamScore)[0];
-    // months
     const months = new Map();
     reg.filter(g => isPlayed(g) && g.date).forEach(g => {
       const key = g.date.slice(0, 7);
@@ -58,9 +68,8 @@
       months.get(key).push(g);
     });
     s.months = [...months.entries()].sort().map(([k, gs]) => {
-      const r = record(gs, d); const sc = gs.filter(hasScore);
-      return { label: `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`, r,
-        pts: d ? r.W * (t.pointsForWin ?? 3) + r.D * (t.pointsForDraw ?? 1) : null,
+      const sc = gs.filter(hasScore);
+      return { label: `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`, r: record(gs, t),
         pf: sc.reduce((a, g) => a + g.teamScore, 0), pa: sc.reduce((a, g) => a + g.oppScore, 0) };
     });
     s.remaining = reg.filter(g => !isPlayed(g)).length;
@@ -74,15 +83,16 @@
   const oppLogo = g => g.logo
     ? `<img class="logo" src="${esc(g.logo)}" alt="">`
     : `<span class="badge" aria-hidden="true">${g.opponent && g.opponent !== "TBD" ? esc(initials(g.opponent)) : "?"}</span>`;
-  const scoreText = g => hasScore(g) ? `${g.teamScore}–${g.oppScore}` : "";
+  const scoreText = g => hasScore(g) ? `${g.teamScore}–${g.oppScore}${g.decision ? " " + g.decision : ""}` : "";
   const oppName = g => g.opponent || (g.seriesGame ? `Series game ${g.seriesGame}` : "Opponent TBD");
   const dateText = g => g.date ? fmtDate(g.date) : (g.dateLabel || "TBD");
   const stat = (k, v, d = "") => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`;
   const gameLine = g => g ? `${scoreText(g)} ${g.opponent ? (g.site === "Away" ? "@ " : "vs. ") + esc(g.opponent) : ""} · ${esc(dateText(g))}` : "—";
+  const resultWord = (t, g) => g.result === "W" ? "Win" : g.result === "D" ? "Draw" : isOTL(t, g) ? (g.decision === "SO" ? "Shootout loss" : "Overtime loss") : "Loss";
 
   function chartSVG(t) {
     const games = t.games.filter(g => isPlayed(g) && hasScore(g));
-    if (!games.length) return "";
+    if (!games.length) return null;
     const W = 1000, H = 220, padL = 34, padR = 8, padT = 12, padB = 26;
     const max = Math.max(1, ...games.map(g => Math.abs(g.teamScore - g.oppScore)));
     const step = (W - padL - padR) / games.length, bw = Math.max(3, Math.min(26, step - 4));
@@ -94,86 +104,225 @@
       grid += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="${v === 0 ? 1.5 : 1}"/>`
         + `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink2)">${v > 0 ? "+" + v : v}</text>`;
     }
-    const color = { W: "var(--win)", L: "var(--loss)", D: "var(--draw)" };
+    const color = g => g.result === "W" ? "var(--win)" : g.result === "D" ? "var(--draw)" : isOTL(t, g) ? "var(--otl)" : "var(--loss)";
     const bars = games.map((g, i) => {
       const m = g.teamScore - g.oppScore, x = padL + i * step + (step - bw) / 2;
       const h = Math.max(3, Math.abs(m) * scale), y = m >= 0 ? mid - h : mid;
       const r = Math.min(4, bw / 2);
-      // rounded data-end, square at the baseline
       const path = m >= 0
         ? `M${x},${mid}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${mid}Z`
         : `M${x},${mid}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + bw - r}Q${x + bw},${y + h} ${x + bw},${y + h - r}V${mid}Z`;
-      const label = `${g.result} ${scoreText(g)} ${oppName(g)} — ${dateText(g)}`;
-      return `<g class="bar" tabindex="0" data-i="${i}" aria-label="${esc(label)}">
+      return `<g class="bar" tabindex="0" data-i="${i}" aria-label="${esc(`${resultWord(t, g)} ${scoreText(g)} ${oppName(g)} — ${dateText(g)}`)}">
         <rect x="${padL + i * step}" y="${padT}" width="${step}" height="${H - padT - padB}" fill="transparent"/>
-        <path d="${path}" fill="${color[g.result]}"/></g>`;
+        <path d="${path}" fill="${color(g)}"/></g>`;
     }).join("");
     const every = Math.ceil(games.length / 12);
     const xl = games.map((g, i) => (i % every === 0) ? `<text x="${padL + i * step + step / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${i + 1}</text>` : "").join("");
     return { svg: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scoring margin for each game">${grid}${bars}${xl}</svg>`, games };
   }
 
-  function gameRow(g, runRec) {
+  /* ---------- schedule ---------- */
+  function editorHTML(t, g, i) {
+    const f = fmtOf(t);
+    const v = x => typeof x === "number" ? x : "";
+    return `<form class="editor" data-i="${i}" onsubmit="return false">
+      <label><span>${esc(t.shortName || "Us")}</span><input type="number" min="0" step="1" inputmode="numeric" name="team" value="${v(g.teamScore)}" aria-label="${esc(t.name)} score"></label>
+      <label><span>${esc(g.opponent && g.opponent !== "TBD" ? initials(g.opponent) : "Opp")}</span><input type="number" min="0" step="1" inputmode="numeric" name="opp" value="${v(g.oppScore)}" aria-label="${esc(oppName(g))} score"></label>
+      ${f === "W-L-OTL" ? `<label><span>End</span><select name="decision" aria-label="How the game ended">
+          <option value="">Final</option><option value="OT"${g.decision === "OT" ? " selected" : ""}>OT</option><option value="SO"${g.decision === "SO" ? " selected" : ""}>SO</option></select></label>` : ""}
+      <button type="button" class="clear" title="Clear this result" aria-label="Clear this result">✕</button>
+      <span class="msg" aria-live="polite"></span></form>`;
+  }
+
+  function gameRow(g, i, runRec) {
+    const t = team;
     const res = isPlayed(g) ? g.result : "U";
+    const cls = isOTL(t, g) ? "OTL" : res;
+    const canEdit = editing && !isPlayed(published.games[i]);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const past = g.date && parseDate(g.date) < today;
-    const right = isPlayed(g)
-      ? `<span class="rec">${runRec ? esc(runRec) : ""}</span><span class="sc">${scoreText(g) || "—"}</span><span class="chip ${res}">${res}</span>`
-      : `<span class="sc">${past ? "No result" : "Upcoming"}</span><span class="chip U">–</span>`;
-    const site = g.site ? `<span class="ha">${g.site === "Home" ? "Home" : g.site === "Away" ? "Away" : esc(g.site)}</span>` : "";
+    let right;
+    if (canEdit) right = editorHTML(t, g, i);
+    else if (isPlayed(g)) right = `<span class="rec">${runRec ? esc(runRec) : ""}</span><span class="sc">${scoreText(g) || "—"}</span><span class="chip ${cls}">${chipText(t, g)}</span>`;
+    else right = `<span class="sc">${past ? "No result" : "Upcoming"}</span><span class="chip U">–</span>`;
+    const site = g.site ? `<span class="ha">${esc(g.site)}</span>` : "";
+    const local = g._local ? `<span class="local" title="Entered on this device and not saved to GitHub yet">Not saved to GitHub</span>` : "";
     const meta = [g.note, g.venue, g.stage === "Postseason" && !g.note ? "Postseason" : null].filter(Boolean).map(esc).join(" · ");
     const pre = g.opponent ? (g.site === "Away" ? "@ " : g.site === "Home" ? "vs. " : "") : "";
-    return `<div class="card game ${res}${isPlayed(g) ? "" : " upcoming"}">
+    return `<div class="card game ${cls}${isPlayed(g) ? "" : " upcoming"}${canEdit ? " editing" : ""}" data-i="${i}">
       <div class="no">${g.game != null ? (typeof g.game === "number" ? "GM " + g.game : esc(g.game)) : ""}</div>
       <div class="dt"><b>${esc(dateText(g))}</b>${g.date ? parseDate(g.date).getFullYear() : ""}</div>
       <div class="lg">${oppLogo(g)}</div>
-      <div class="opp"><div class="nm">${esc(pre + oppName(g))}</div><div class="meta">${site}${meta}</div></div>
+      <div class="opp"><div class="nm">${esc(pre + oppName(g))}</div><div class="meta">${site}${meta}${local}</div></div>
       <div class="res">${right}</div></div>`;
   }
 
-  function scheduleHTML(t) {
-    const d = t.allowDraws; let r = { W: 0, D: 0, L: 0 };
-    const rows = t.games.map(g => {
+  function scheduleHTML() {
+    const t = team; const run = record([], t);
+    const rows = t.games.map((g, i) => {
       let rec = "";
-      if (g.stage !== "Postseason" && isPlayed(g)) { r[g.result]++; rec = d ? `${r.W}-${r.D}-${r.L}` : `${r.W}-${r.L}`; }
-      return { g, rec };
-    }).filter(({ g }) => filter === "all" ? true
+      if (g.stage !== "Postseason" && isPlayed(g)) {
+        if (isOTL(t, g)) run.OTL++; else run[g.result]++;
+        const f = fmtOf(t);
+        rec = f === "W-D-L" ? `${run.W}-${run.D}-${run.L}` : f === "W-L-OTL" ? `${run.W}-${run.L}-${run.OTL}` : `${run.W}-${run.L}`;
+      }
+      return { g, i, rec };
+    }).filter(({ g, i }) => editing ? !isPlayed(published.games[i])
+      : filter === "all" ? true
       : filter === "results" ? isPlayed(g)
       : filter === "upcoming" ? !isPlayed(g)
       : g.site === filter);
     if (!rows.length) return `<p class="notes card">No games match this filter.</p>`;
     let html = "", lastSeries = null, lastStage = null;
-    rows.forEach(({ g, rec }) => {
+    rows.forEach(({ g, i, rec }) => {
       if (g.series && g.series !== lastSeries) { html += `<div class="series-h">Series starting ${esc(fmtDate(g.series, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</div>`; lastSeries = g.series; }
       if (g.stage === "Postseason" && lastStage !== "Postseason") html += `<div class="series-h">Postseason</div>`;
       lastStage = g.stage;
-      html += gameRow(g, rec);
+      html += gameRow(g, i, rec);
     });
     return html;
   }
 
+  /* ---------- local edits ---------- */
+  const editKey = () => `trt-edits:${published.id}`;
+  const sameResult = (a, b) => a.result === b.result && a.teamScore === b.teamScore && a.oppScore === b.oppScore && (a.decision || null) === (b.decision || null);
+  function applyEdits() {
+    const edits = store.get(editKey()) || {};
+    let changed = false;
+    team = JSON.parse(JSON.stringify(published));
+    Object.entries(edits).forEach(([i, e]) => {
+      const g = team.games[i], p = published.games[i];
+      if (!g || isPlayed(p)) {           // already published (or game removed): drop the local copy
+        delete edits[i]; changed = true; return;
+      }
+      Object.assign(g, e, { _local: true });
+    });
+    if (changed) store.set(editKey(), Object.keys(edits).length ? edits : null);
+    return Object.keys(edits).length;
+  }
+  function saveEdit(i, e) {
+    const edits = store.get(editKey()) || {};
+    if (e) edits[i] = e; else delete edits[i];
+    store.set(editKey(), Object.keys(edits).length ? edits : null);
+  }
+  function readEditor(form) {
+    const i = +form.dataset.i, t = team;
+    const ts = form.team.value === "" ? null : Math.max(0, Math.round(+form.team.value));
+    const os = form.opp.value === "" ? null : Math.max(0, Math.round(+form.opp.value));
+    const decision = form.decision ? form.decision.value || null : null;
+    const msg = form.querySelector(".msg"); msg.textContent = "";
+    if (ts == null || os == null) { saveEdit(i, null); return; }   // incomplete: nothing recorded yet
+    let result = ts > os ? "W" : ts < os ? "L" : "D";
+    if (result === "D" && !t.allowDraws) { msg.textContent = "Scores can't be tied"; saveEdit(i, null); return; }
+    saveEdit(i, { result, teamScore: ts, oppScore: os, decision: result === "D" ? null : decision });
+  }
+
+  /* ---------- GitHub save ---------- */
+  async function repoInfo() {
+    try { const r = await fetch("data/site.json", { cache: "no-cache" }); if (r.ok) return await r.json(); } catch (e) { /* fall through */ }
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    return m ? { owner: m[1], repo: location.pathname.split("/").filter(Boolean)[0] || `${m[1]}.github.io`, branch: "main" } : null;
+  }
+  const b64encode = str => { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+  const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+  function tokenDialog() {
+    return new Promise(resolve => {
+      const d = document.createElement("dialog");
+      d.className = "dlg";
+      d.innerHTML = `<form method="dialog">
+        <h3>Save to GitHub</h3>
+        <p>Paste a GitHub token that can write to this site's repository. It is sent only to GitHub and, if you tick the box, kept in this browser.</p>
+        <details><summary>How to make one</summary><ol>
+          <li>On GitHub open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and click <b>Generate new token</b>.</li>
+          <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick this site's repository.</li>
+          <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>.</li>
+          <li>Generate it and paste it here.</li></ol></details>
+        <label class="fld">Token<input type="password" name="token" autocomplete="off" required></label>
+        <label class="chk"><input type="checkbox" name="remember" checked> Remember on this device</label>
+        <div class="row"><button value="cancel" formnovalidate class="ghost">Cancel</button><button value="ok" class="primary">Save</button></div>
+      </form>`;
+      document.body.appendChild(d);
+      d.addEventListener("close", () => {
+        const f = d.querySelector("form");
+        resolve(d.returnValue === "ok" && f.token.value.trim() ? { token: f.token.value.trim(), remember: f.remember.checked } : null);
+        d.remove();
+      });
+      d.showModal();
+    });
+  }
+
+  async function saveToGitHub(btn) {
+    const edits = store.get(editKey()) || {};
+    if (!Object.keys(edits).length) return status("Nothing new to save.");
+    const repo = await repoInfo();
+    if (!repo) return status("Couldn't tell which GitHub repository this site is in. Add data/site.json (see README).", true);
+    let token = store.get("trt-github-token");
+    if (!token) {
+      const got = await tokenDialog();
+      if (!got) return;
+      token = got.token; if (got.remember) store.set("trt-github-token", token);
+    }
+    const entry = index.find(x => x.id === team.id);
+    const path = entry.file, api = `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${path}`;
+    const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+    btn.disabled = true; status("Saving to GitHub…");
+    try {
+      const cur = await fetch(`${api}?ref=${encodeURIComponent(repo.branch || "main")}`, { headers, cache: "no-store" });
+      if (cur.status === 401 || cur.status === 403) { store.set("trt-github-token", null); throw new Error("GitHub didn't accept that token (it may be expired or missing Contents: Read and write). Try again with a new one."); }
+      if (!cur.ok) throw new Error(`GitHub answered ${cur.status} while reading ${path}.`);
+      const body = await cur.json();
+      const remote = JSON.parse(b64decode(body.content));
+      let applied = 0;
+      Object.entries(edits).forEach(([i, e]) => {
+        const g = remote.games[i];
+        if (g && !isPlayed(g) && g.opponent === published.games[i].opponent) { Object.assign(g, e); applied++; }
+      });
+      if (!applied) throw new Error("Those games already have results on GitHub — reload the page to see them.");
+      const names = Object.keys(edits).map(i => remote.games[i]?.opponent).filter(Boolean);
+      const put = await fetch(api, { method: "PUT", headers, body: JSON.stringify({
+        message: `Update ${remote.name} results: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3} more` : ""}`,
+        content: b64encode(JSON.stringify(remote, null, 1) + "\n"), sha: body.sha, branch: repo.branch || "main" }) });
+      if (put.status === 401 || put.status === 403) { store.set("trt-github-token", null); throw new Error("That token can read but not write. Make one with Contents: Read and write."); }
+      if (put.status === 409) throw new Error("The file changed on GitHub while saving. Reload the page and try again.");
+      if (!put.ok) throw new Error(`GitHub answered ${put.status} while saving.`);
+      published = remote; applyEdits(); render(true);
+      status(`Saved ${applied} result${applied > 1 ? "s" : ""} to GitHub. The live site updates in about a minute.`);
+    } catch (e) {
+      status(e.message || "Saving failed.", true);
+    } finally { btn.disabled = false; }
+  }
+  function status(text, bad) { const el = $("#editStatus"); if (el) { el.textContent = text; el.classList.toggle("bad", !!bad); } }
+  function downloadJSON() {
+    const out = JSON.parse(JSON.stringify(team)); out.games.forEach(g => delete g._local);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1) + "\n"], { type: "application/json" }));
+    a.download = `${team.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
   /* ---------- render ---------- */
-  function render() {
-    const t = team, s = computeStats(t), d = t.allowDraws;
-    document.documentElement.style.setProperty("--dark", t.colors?.dark || "#1F2937");
-    document.documentElement.style.setProperty("--accent", t.colors?.accent || "#F59E0B");
-    document.title = `${t.name} ${t.season} — Results`;
+  function summaryHTML(t) {
+    const s = computeStats(t), f = fmtOf(t), pts = hasPoints(t);
     const form = t.games.filter(isPlayed).slice(-5);
     const label = t.scoreLabel || "Points";
     const chart = chartSVG(t);
     const splits = ["Home", "Away", "Neutral"].filter(k => s[k].GP || t.games.some(g => g.site === k));
-
-    app.innerHTML = `
+    const pill = f === "W-D-L" ? `${s.overall.pts} pts` : f === "W-L-OTL" ? `${s.overall.pts} pts · ${pct(s.overall.pts, 2 * s.overall.GP)} pts %` : `${pct(s.overall.W, s.overall.GP)} win %`;
+    const legend = `<span><i style="background:var(--win)"></i>Win</span><span><i style="background:var(--loss)"></i>Loss</span>`
+      + (f === "W-D-L" ? `<span><i style="background:var(--draw)"></i>Draw</span>` : "")
+      + (f === "W-L-OTL" ? `<span><i style="background:var(--otl)"></i>OT/SO loss</span>` : "");
+    const mcols = f === "W-D-L" ? ["W", "D", "L"] : f === "W-L-OTL" ? ["W", "L", "OTL"] : ["W", "L"];
+    return {
+      chart, html: `
     <div class="hero"><div class="hero-in">
       <div class="crest">${crest(t)}</div>
       <div>
         <div class="kicker">${esc(t.league)} · ${esc(t.sport)} · ${esc(t.season)} season</div>
         <h1>${esc(t.name)}</h1>
         <div class="sub">${s.overall.GP} of ${s.overall.GP + s.remaining} regular-season games played${s.post.GP ? ` · Postseason ${s.post.text}` : ""}</div>
-        ${form.length ? `<div class="form"><span class="lbl">Last ${form.length}</span>${form.map(g => `<span class="chip ${g.result}" title="${esc(scoreText(g) + " " + oppName(g))}">${g.result}</span>`).join("")}</div>` : ""}
+        ${form.length ? `<div class="form"><span class="lbl">Last ${form.length}</span>${form.map(g => `<span class="chip ${isOTL(t, g) ? "OTL" : g.result}" title="${esc(scoreText(g) + " " + oppName(g))}">${chipText(t, g)}</span>`).join("")}</div>` : ""}
       </div>
-      <div class="big-record"><div class="lbl">Record${d ? " (W-D-L)" : ""}</div><div class="num">${s.overall.text}</div>
-        ${d ? `<span class="pts">${s.points} pts</span>` : `<span class="pts">${pct(s.overall.W, s.overall.GP)} win %</span>`}</div>
+      <div class="big-record"><div class="lbl">Record${f !== "W-L" ? ` (${f})` : ""}</div><div class="num">${s.overall.text}</div><span class="pts">${pill}</span></div>
     </div></div>
 
     <div class="stats">
@@ -181,42 +330,33 @@
       ${s.scoredGames ? stat(`${label} for / against`, `${s.pf} / ${s.pa}`, `Differential ${s.pf - s.pa > 0 ? "+" : ""}${s.pf - s.pa}`) : ""}
       ${stat("Current streak", s.current || "—", "Includes postseason")}
       ${stat("Longest win streak", s.maxW)}
-      ${stat("Longest losing streak", s.maxL)}
-      ${d ? stat("Longest unbeaten run", s.maxU, "Wins or draws") : ""}
+      ${stat("Longest losing streak", s.maxL, f === "W-L-OTL" ? "Includes OT/SO losses" : "")}
+      ${f === "W-D-L" ? stat("Longest unbeaten run", s.maxU, "Wins or draws") : ""}
       ${s.best ? stat("Biggest win", `+${s.best.teamScore - s.best.oppScore}`, gameLine(s.best)) : ""}
       ${s.most ? stat(`Most ${label.toLowerCase()} in a game`, s.most.teamScore, gameLine(s.most)) : ""}
-      ${d ? stat("Points per game", s.overall.GP ? (s.points / s.overall.GP).toFixed(2) : "—") : ""}
+      ${pts && s.overall.GP ? stat("Points per game", (s.overall.pts / s.overall.GP).toFixed(2)) : ""}
     </div>
 
     ${chart ? `<section><h2>Game by game</h2><div class="card chart"><div class="chartscroll">
-      <div class="legend"><span><i style="background:var(--win)"></i>Win</span><span><i style="background:var(--loss)"></i>Loss</span>${d ? `<span><i style="background:var(--draw)"></i>Draw</span>` : ""}<span>Bar height = ${label.toLowerCase()} margin</span></div>
+      <div class="legend">${legend}<span>Bar height = ${label.toLowerCase()} margin</span></div>
       ${chart.svg}</div></div></section>` : ""}
 
     <section class="split">
       <div><h2>Record by month</h2><div class="card tablewrap">${s.months.length ? `<table>
-        <thead><tr><th>Month</th><th class="n">W</th>${d ? `<th class="n">D</th>` : ""}<th class="n">L</th>${d ? `<th class="n">Pts</th>` : `<th class="n">Win %</th>`}<th class="n">${label} +/-</th></tr></thead>
-        <tbody>${s.months.map(m => `<tr><td>${m.label}</td><td class="n">${m.r.W}</td>${d ? `<td class="n">${m.r.D}</td>` : ""}<td class="n">${m.r.L}</td><td class="n">${d ? m.pts : pct(m.r.W, m.r.GP)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
-        <tr><td><b>Season</b></td><td class="n"><b>${s.overall.W}</b></td>${d ? `<td class="n"><b>${s.overall.D}</b></td>` : ""}<td class="n"><b>${s.overall.L}</b></td><td class="n"><b>${d ? s.points : pct(s.overall.W, s.overall.GP)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
+        <thead><tr><th>Month</th>${mcols.map(c => `<th class="n">${c}</th>`).join("")}<th class="n">${pts ? "Pts" : "Win %"}</th><th class="n">${label} +/-</th></tr></thead>
+        <tbody>${s.months.map(m => `<tr><td>${m.label}</td>${mcols.map(c => `<td class="n">${m.r[c]}</td>`).join("")}<td class="n">${pts ? m.r.pts : pct(m.r.W, m.r.GP)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
+        <tr><td><b>Season</b></td>${mcols.map(c => `<td class="n"><b>${s.overall[c]}</b></td>`).join("")}<td class="n"><b>${pts ? s.overall.pts : pct(s.overall.W, s.overall.GP)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
         </tbody></table>` : `<p class="notes">No results entered yet — this fills in as games are played.</p>`}</div></div>
       <div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>
-    </section>
+    </section>` };
+  }
 
-    <section><h2>Schedule &amp; results</h2>
-      <div class="toolbar"><div class="seg" role="group" aria-label="Filter games">
-        ${[["all", "All"], ["results", "Results"], ["upcoming", "Upcoming"], ["Home", "Home"], ["Away", "Away"]].map(([k, l]) => `<button data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}
-      </div></div>
-      <div class="games" id="games">${scheduleHTML(t)}</div>
-    </section>`;
-
-    app.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-      filter = b.dataset.f;
-      app.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      $("#games").innerHTML = scheduleHTML(t);
-    }));
-    if (chart) app.querySelectorAll(".bar").forEach(el => {
+  function wireSummary(chart) {
+    if (!chart) return;
+    app.querySelectorAll(".bar").forEach(el => {
       const g = chart.games[+el.dataset.i];
       const show = (x, y) => {
-        tip.innerHTML = `<b>${g.result === "W" ? "Win" : g.result === "L" ? "Loss" : "Draw"} ${scoreText(g)}</b>${esc((g.opponent ? (g.site === "Away" ? "@ " : "vs. ") : "") + oppName(g))}<br>${esc(dateText(g))}`;
+        tip.innerHTML = `<b>${resultWord(team, g)} ${scoreText(g)}</b>${esc((g.opponent ? (g.site === "Away" ? "@ " : "vs. ") : "") + oppName(g))}<br>${esc(dateText(g))}`;
         tip.hidden = false;
         const r = tip.getBoundingClientRect();
         tip.style.left = Math.min(window.innerWidth - r.width - 8, Math.max(8, x - r.width / 2)) + "px";
@@ -228,6 +368,75 @@
       el.addEventListener("blur", () => tip.hidden = true);
     });
   }
+  function refreshSummary() {
+    const { html, chart } = summaryHTML(team);
+    $("#summary").innerHTML = html; wireSummary(chart);
+    const pending = Object.keys(store.get(editKey()) || {}).length;
+    const pc = $("#pendingCount"); if (pc) pc.textContent = pending ? `${pending} result${pending > 1 ? "s" : ""} not saved to GitHub yet` : "All results are saved to GitHub";
+  }
+  function refreshRow(i) {
+    const row = app.querySelector(`.game[data-i="${i}"]`); if (!row) return;
+    const g = team.games[i], cls = isOTL(team, g) ? "OTL" : isPlayed(g) ? g.result : "U";
+    row.className = `card game ${cls}${isPlayed(g) ? "" : " upcoming"} editing`;
+    const meta = row.querySelector(".meta"); let tag = meta.querySelector(".local");
+    if (g._local && !tag) meta.insertAdjacentHTML("beforeend", `<span class="local">Not saved to GitHub</span>`);
+    if (!g._local && tag) tag.remove();
+  }
+
+  function render(keepScroll) {
+    const t = team, y = window.scrollY;
+    document.documentElement.style.setProperty("--dark", t.colors?.dark || "#1F2937");
+    document.documentElement.style.setProperty("--accent", t.colors?.accent || "#F59E0B");
+    document.title = `${t.name} ${t.season} — Results`;
+    const editable = published.games.some(g => !isPlayed(g));
+    app.innerHTML = `<div id="summary"></div>
+    <section><h2>Schedule &amp; results</h2>
+      <div class="toolbar">
+        ${editing ? "" : `<div class="seg" role="group" aria-label="Filter games">
+          ${[["all", "All"], ["results", "Results"], ["upcoming", "Upcoming"], ["Home", "Home"], ["Away", "Away"]].map(([k, l]) => `<button data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}
+        </div>`}
+        ${editable ? `<button class="editbtn${editing ? " on" : ""}" id="editToggle" aria-pressed="${editing}">${editing ? "Done editing" : "✎ Edit results"}</button>` : ""}
+      </div>
+      ${editing ? `<div class="editbar card">
+        <div><b>Enter final scores for games without a result.</b> The record updates as you type and is kept in this browser.
+          <div class="small" id="pendingCount"></div></div>
+        <div class="actions"><button class="primary" id="ghSave">Save to GitHub</button><button class="ghost" id="dlJson">Download file</button><button class="ghost" id="discard">Discard</button></div>
+        <div id="editStatus" class="small status" aria-live="polite"></div></div>` : ""}
+      <div class="games" id="games">${scheduleHTML()}</div>
+    </section>`;
+    refreshSummary();
+
+    app.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+      filter = b.dataset.f;
+      app.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("#games").innerHTML = scheduleHTML();
+    }));
+    const tog = $("#editToggle");
+    if (tog) tog.addEventListener("click", () => {
+      editing = !editing; render(true);
+      if (editing) { const first = app.querySelector(".game.editing"); if (first) first.scrollIntoView({ block: "center" }); }
+    });
+    if (editing) {
+      $("#ghSave").addEventListener("click", e => saveToGitHub(e.currentTarget));
+      $("#dlJson").addEventListener("click", downloadJSON);
+      $("#discard").addEventListener("click", () => {
+        if (!confirm("Discard the results you entered that aren't saved to GitHub?")) return;
+        store.set(editKey(), null); applyEdits(); render(true); status("Unsaved results discarded.");
+      });
+      const onEdit = e => {
+        const form = e.target.closest("form.editor"); if (!form) return;
+        readEditor(form); applyEdits(); refreshSummary(); refreshRow(+form.dataset.i);
+      };
+      $("#games").addEventListener("input", onEdit);
+      $("#games").addEventListener("change", onEdit);
+      $("#games").addEventListener("click", e => {
+        const b = e.target.closest(".clear"); if (!b) return;
+        const form = b.closest("form.editor"); form.team.value = ""; form.opp.value = ""; if (form.decision) form.decision.value = "";
+        onEdit({ target: form.team });
+      });
+    }
+    if (keepScroll) window.scrollTo({ top: y }); else window.scrollTo({ top: 0 });
+  }
 
   async function load(id) {
     const entry = index.find(t => t.id === id) || index[0];
@@ -236,9 +445,11 @@
     try {
       const res = await fetch(entry.file, { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
-      team = await res.json(); filter = "all"; render();
-      window.scrollTo({ top: 0 });
+      published = await res.json(); published.id = published.id || entry.id;
+      filter = "all"; editing = false;
+      applyEdits(); render();
     } catch (e) {
+      console.error(e);
       app.innerHTML = `<p class="error">Couldn't load ${esc(entry.file)}. If you opened index.html straight from your computer, run it through a web server or GitHub Pages instead.</p>`;
     }
   }

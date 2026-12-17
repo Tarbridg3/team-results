@@ -1,22 +1,6 @@
 {
  "teams": [
   {
-   "id": "nashville-sc-2026",
-   "file": "data/teams/nashville-sc-2026.json",
-   "name": "Nashville SC",
-   "season": "2026",
-   "sport": "Soccer",
-   "league": "MLS"
-  },
-  {
-   "id": "one-knox-sc-2026",
-   "file": "data/teams/one-knox-sc-2026.json",
-   "name": "One Knox SC",
-   "season": "2026",
-   "sport": "Soccer",
-   "league": "USL League One"
-  },
-  {
    "id": "arizona-state-sun-devils-2027",
    "file": "data/teams/arizona-state-sun-devils-2027.json",
    "name": "Arizona State Sun Devils",
@@ -73,20 +57,12 @@
    "league": "Pac-12"
   },
   {
-   "id": "arizona-diamondbacks-2026",
-   "file": "data/teams/arizona-diamondbacks-2026.json",
-   "name": "Arizona Diamondbacks",
-   "season": "2026",
-   "sport": "Baseball",
-   "league": "MLB"
-  },
-  {
-   "id": "seattle-mariners-2026",
-   "file": "data/teams/seattle-mariners-2026.json",
-   "name": "Seattle Mariners",
-   "season": "2026",
-   "sport": "Baseball",
-   "league": "MLB"
+   "id": "los-angeles-kings-2026-27",
+   "file": "data/teams/los-angeles-kings-2026-27.json",
+   "name": "Los Angeles Kings",
+   "season": "2026-27",
+   "sport": "Hockey",
+   "league": "NHL"
   }
  ]
 }
