@@ -1,11 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><clipPath id="ball"><circle cx="32" cy="32" r="29.5"/></clipPath>
-  <radialGradient id="shade" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f1f3f5"/><stop offset="1" stop-color="#c9cfd6"/></radialGradient></defs>
-  <circle cx="32" cy="32" r="29.5" fill="url(#shade)"/>
-  <g clip-path="url(#ball)" fill="#14171c" stroke="#14171c" stroke-width="1.5" stroke-linejoin="round">
-    <polygon points="32.00,22.80 40.75,29.16 37.41,39.44 26.59,39.44 23.25,29.16"/>
-    <polygon points="32.00,12.90 24.01,7.10 27.06,-2.30 36.94,-2.30 39.99,7.10"/><polygon points="50.17,26.10 53.22,16.71 63.09,16.71 66.14,26.10 58.15,31.90"/><polygon points="43.23,47.45 53.10,47.45 56.15,56.84 48.16,62.65 40.18,56.84"/><polygon points="20.77,47.45 23.82,56.84 15.84,62.65 7.85,56.84 10.90,47.45"/><polygon points="13.83,26.10 5.85,31.90 -2.14,26.10 0.91,16.71 10.78,16.71"/>
-    <g fill="none" stroke-width="1.8" stroke-linecap="round"><line x1="32.00" y1="22.80" x2="32.00" y2="12.90"/><line x1="40.75" y1="29.16" x2="50.17" y2="26.10"/><line x1="37.41" y1="39.44" x2="43.23" y2="47.45"/><line x1="26.59" y1="39.44" x2="20.77" y2="47.45"/><line x1="23.25" y1="29.16" x2="13.83" y2="26.10"/><line x1="24.01" y1="7.10" x2="58.15" y2="31.90"/><line x1="53.22" y1="16.71" x2="40.18" y2="56.84"/><line x1="53.10" y1="47.45" x2="10.90" y2="47.45"/><line x1="23.82" y1="56.84" x2="10.78" y2="16.71"/><line x1="5.85" y1="31.90" x2="39.99" y2="7.10"/></g>
-  </g>
-  <circle cx="32" cy="32" r="29.5" fill="none" stroke="#14171c" stroke-width="2.6"/>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/><stop offset=".55" stop-color="#F5B82E"/><stop offset="1" stop-color="#D98E04"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1F1646"/>
+  <!-- handles -->
+  <path d="M19 16 H10 v5 c0 8 5 13 12 14" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 16 H54 v5 c0 8 -5 13 -12 14" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cup -->
+  <path d="M17 11 H47 V24 C47 33 40.5 39 32 39 C23.5 39 17 33 17 24 Z" fill="url(#gold)"/>
+  <!-- star on the cup -->
+  <path d="M32 17.5 l2.6 5.3 5.8 .8 -4.2 4.1 1 5.8 -5.2 -2.7 -5.2 2.7 1 -5.8 -4.2 -4.1 5.8 -.8 Z" fill="#1F1646" opacity=".85"/>
+  <!-- stem and base -->
+  <rect x="28.5" y="38" width="7" height="8" fill="url(#gold)"/>
+  <rect x="21" y="45" width="22" height="5" rx="1.5" fill="url(#gold)"/>
+  <rect x="18" y="49.5" width="28" height="5.5" rx="2" fill="#F5B82E"/>
 </svg>
