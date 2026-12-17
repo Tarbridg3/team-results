@@ -378,12 +378,13 @@
       ${chart.svg}</div></div></section>` : ""}
 
     <section class="split">
-      <div><h2>Record by month</h2><div class="card tablewrap">${s.months.length ? `<table>
+      ${(() => { const monthsBlock = `<div><h2>Record by month</h2><div class="card tablewrap">${s.months.length ? `<table>
         <thead><tr><th>Month</th>${mcols.map(c => `<th class="n">${c}</th>`).join("")}<th class="n">${pts ? "Pts" : "Win %"}</th><th class="n">${label} +/-</th></tr></thead>
         <tbody>${s.months.map(m => `<tr><td>${m.label}</td>${mcols.map(c => `<td class="n">${m.r[c]}</td>`).join("")}<td class="n">${pts ? m.r.pts : pct(m.r.W, m.r.GP)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
         <tr><td><b>Season</b></td>${mcols.map(c => `<td class="n"><b>${s.overall[c]}</b></td>`).join("")}<td class="n"><b>${pts ? s.overall.pts : pct(s.overall.W, s.overall.GP)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
-        </tbody></table>` : `<p class="notes">No results entered yet — this fills in as games are played.</p>`}</div></div>
-      ${t.standings ? standingsHTML(t, s) : `<div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>`}
+        </tbody></table>` : `<p class="notes">No results entered yet — this fills in as games are played.</p>`}</div></div>`;
+        const side = t.standings ? standingsHTML(t, s) : `<div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>`;
+        return t.standings ? side + monthsBlock : monthsBlock + side; })()}
     </section>` };
   }
 
