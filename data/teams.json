@@ -71,6 +71,22 @@
    "season": "2027 Sprint",
    "sport": "Soccer",
    "league": "MLS"
+  },
+  {
+   "id": "brighton-hove-albion-2026-27",
+   "file": "data/teams/brighton-hove-albion-2026-27.json",
+   "name": "Brighton & Hove Albion",
+   "season": "2026-27",
+   "sport": "Soccer",
+   "league": "Premier League"
+  },
+  {
+   "id": "wrexham-2026-27",
+   "file": "data/teams/wrexham-2026-27.json",
+   "name": "Wrexham",
+   "season": "2026-27",
+   "sport": "Soccer",
+   "league": "EFL Championship"
   }
  ]
 }
