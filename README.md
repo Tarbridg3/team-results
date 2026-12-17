@@ -29,8 +29,8 @@ All records, points, streaks and monthly tables are calculated in the browser fr
 
 ## Enter results on the site (edit mode)
 
-1. Open a team and click **✎ Edit results** above the schedule. Every game without a result gets score boxes (hockey also has an *End* box for OT or SO).
-2. Type the final score. The win or loss is worked out from the score, and the record, points and chart update straight away. What you type is kept in that browser until you save it.
+1. Open a team and click **✎ Edit results** above the schedule. Every game gets score boxes on its own line (hockey also has a box for Final, OT or SO). Games already played are filled in, so you can correct them too.
+2. Type the final score. The win or loss is worked out from the score, and the record, points and chart update straight away. Games you've changed are tagged *Unsaved* and kept in that browser until you save them. ✕ clears a game's score.
 3. Click **Save to GitHub** to make it public. The first time, paste a GitHub fine-grained token (the dialog explains how to make one: pick only this repository, with *Contents: Read and write*). The site writes the results into the team's file in the repository, and GitHub Pages shows them to everyone about a minute later.
 
 **Download file** gives you the updated team file instead, if you'd rather upload it to GitHub yourself. **Discard** throws away results you haven't saved. Visitors can't change the public site: without the token their edits stay in their own browser.

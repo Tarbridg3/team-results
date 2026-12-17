@@ -125,12 +125,16 @@
   function editorHTML(t, g, i) {
     const f = fmtOf(t);
     const v = x => typeof x === "number" ? x : "";
+    const oppAbbr = g.opponent && g.opponent !== "TBD" ? initials(g.opponent) : "Opp";
+    const cls = isOTL(t, g) ? "OTL" : isPlayed(g) ? g.result : "U";
     return `<form class="editor" data-i="${i}" onsubmit="return false">
-      <label><span>${esc(t.shortName || "Us")}</span><input type="number" min="0" step="1" inputmode="numeric" name="team" value="${v(g.teamScore)}" aria-label="${esc(t.name)} score"></label>
-      <label><span>${esc(g.opponent && g.opponent !== "TBD" ? initials(g.opponent) : "Opp")}</span><input type="number" min="0" step="1" inputmode="numeric" name="opp" value="${v(g.oppScore)}" aria-label="${esc(oppName(g))} score"></label>
-      ${f === "W-L-OTL" ? `<label><span>End</span><select name="decision" aria-label="How the game ended">
-          <option value="">Final</option><option value="OT"${g.decision === "OT" ? " selected" : ""}>OT</option><option value="SO"${g.decision === "SO" ? " selected" : ""}>SO</option></select></label>` : ""}
-      <button type="button" class="clear" title="Clear this result" aria-label="Clear this result">✕</button>
+      <input type="number" min="0" step="1" inputmode="numeric" name="team" value="${v(g.teamScore)}" placeholder="${esc(t.shortName || "Us")}" aria-label="${esc(t.name)} score" title="${esc(t.name)}">
+      <span class="dash" aria-hidden="true">–</span>
+      <input type="number" min="0" step="1" inputmode="numeric" name="opp" value="${v(g.oppScore)}" placeholder="${esc(oppAbbr)}" aria-label="${esc(oppName(g))} score" title="${esc(oppName(g))}">
+      ${f === "W-L-OTL" ? `<select name="decision" aria-label="How the game ended" title="How the game ended">
+          <option value="">Final</option><option value="OT"${g.decision === "OT" ? " selected" : ""}>OT</option><option value="SO"${g.decision === "SO" ? " selected" : ""}>SO</option></select>` : ""}
+      <span class="chip ${cls}" data-chip>${isPlayed(g) ? chipText(t, g) : "–"}</span>
+      <button type="button" class="clear" title="Clear this score" aria-label="Clear this score">✕</button>
       <span class="msg" aria-live="polite"></span></form>`;
   }
 
@@ -138,7 +142,7 @@
     const t = team;
     const res = isPlayed(g) ? g.result : "U";
     const cls = isOTL(t, g) ? "OTL" : res;
-    const canEdit = editing && !isPlayed(published.games[i]);
+    const canEdit = editing;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const past = g.date && parseDate(g.date) < today;
     let right;
@@ -146,7 +150,7 @@
     else if (isPlayed(g)) right = `<span class="rec">${runRec ? esc(runRec) : ""}</span><span class="sc">${scoreText(g) || "—"}</span><span class="chip ${cls}">${chipText(t, g)}</span>`;
     else right = `<span class="sc">${past ? "No result" : "Upcoming"}</span><span class="chip U">–</span>`;
     const site = g.site ? `<span class="ha">${esc(g.site)}</span>` : "";
-    const local = g._local ? `<span class="local" title="Entered on this device and not saved to GitHub yet">Not saved to GitHub</span>` : "";
+    const local = g._local ? `<span class="local" title="Entered on this device and not saved to GitHub yet">Unsaved</span>` : "";
     const meta = [g.note, g.venue, g.stage === "Postseason" && !g.note ? "Postseason" : null].filter(Boolean).map(esc).join(" · ");
     const pre = g.opponent ? (g.site === "Away" ? "@ " : g.site === "Home" ? "vs. " : "") : "";
     return `<div class="card game ${cls}${isPlayed(g) ? "" : " upcoming"}${canEdit ? " editing" : ""}" data-i="${i}">
@@ -167,8 +171,7 @@
         rec = f === "W-D-L" ? `${run.W}-${run.D}-${run.L}` : f === "W-L-OTL" ? `${run.W}-${run.L}-${run.OTL}` : `${run.W}-${run.L}`;
       }
       return { g, i, rec };
-    }).filter(({ g, i }) => editing ? !isPlayed(published.games[i])
-      : filter === "all" ? true
+    }).filter(({ g }) => filter === "all" ? true
       : filter === "results" ? isPlayed(g)
       : filter === "upcoming" ? !isPlayed(g)
       : g.site === filter);
@@ -192,7 +195,7 @@
     team = JSON.parse(JSON.stringify(published));
     Object.entries(edits).forEach(([i, e]) => {
       const g = team.games[i], p = published.games[i];
-      if (!g || isPlayed(p)) {           // already published (or game removed): drop the local copy
+      if (!g || sameResult(e, p)) {      // GitHub already has this (or the game is gone): drop the local copy
         delete edits[i]; changed = true; return;
       }
       Object.assign(g, e, { _local: true });
@@ -211,10 +214,12 @@
     const os = form.opp.value === "" ? null : Math.max(0, Math.round(+form.opp.value));
     const decision = form.decision ? form.decision.value || null : null;
     const msg = form.querySelector(".msg"); msg.textContent = "";
-    if (ts == null || os == null) { saveEdit(i, null); return; }   // incomplete: nothing recorded yet
-    let result = ts > os ? "W" : ts < os ? "L" : "D";
-    if (result === "D" && !t.allowDraws) { msg.textContent = "Scores can't be tied"; saveEdit(i, null); return; }
-    saveEdit(i, { result, teamScore: ts, oppScore: os, decision: result === "D" ? null : decision });
+    const keep = e => saveEdit(i, sameResult(e, published.games[i]) ? null : e);
+    if (ts == null && os == null) return keep({ result: null, teamScore: null, oppScore: null, decision: null });  // cleared
+    if (ts == null || os == null) return;                       // half-typed: wait for the other score
+    const result = ts > os ? "W" : ts < os ? "L" : "D";
+    if (result === "D" && !t.allowDraws) { msg.textContent = "Scores can't be tied"; return; }
+    keep({ result, teamScore: ts, oppScore: os, decision: result === "D" ? null : decision });
   }
 
   /* ---------- GitHub save ---------- */
@@ -276,9 +281,9 @@
       let applied = 0;
       Object.entries(edits).forEach(([i, e]) => {
         const g = remote.games[i];
-        if (g && !isPlayed(g) && g.opponent === published.games[i].opponent) { Object.assign(g, e); applied++; }
+        if (g && g.opponent === published.games[i].opponent) { Object.assign(g, e); applied++; }
       });
-      if (!applied) throw new Error("Those games already have results on GitHub — reload the page to see them.");
+      if (!applied) throw new Error("Couldn't match those games in the file on GitHub. Reload the page and try again.");
       const names = Object.keys(edits).map(i => remote.games[i]?.opponent).filter(Boolean);
       const put = await fetch(api, { method: "PUT", headers, body: JSON.stringify({
         message: `Update ${remote.name} results: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3} more` : ""}`,
@@ -378,8 +383,10 @@
     const row = app.querySelector(`.game[data-i="${i}"]`); if (!row) return;
     const g = team.games[i], cls = isOTL(team, g) ? "OTL" : isPlayed(g) ? g.result : "U";
     row.className = `card game ${cls}${isPlayed(g) ? "" : " upcoming"} editing`;
+    const chip = row.querySelector("[data-chip]");
+    if (chip) { chip.className = `chip ${cls}`; chip.textContent = isPlayed(g) ? chipText(team, g) : "–"; }
     const meta = row.querySelector(".meta"); let tag = meta.querySelector(".local");
-    if (g._local && !tag) meta.insertAdjacentHTML("beforeend", `<span class="local">Not saved to GitHub</span>`);
+    if (g._local && !tag) meta.insertAdjacentHTML("beforeend", `<span class="local">Unsaved</span>`);
     if (!g._local && tag) tag.remove();
   }
 
@@ -388,17 +395,17 @@
     document.documentElement.style.setProperty("--dark", t.colors?.dark || "#1F2937");
     document.documentElement.style.setProperty("--accent", t.colors?.accent || "#F59E0B");
     document.title = `${t.name} ${t.season} — Results`;
-    const editable = published.games.some(g => !isPlayed(g));
+    const editable = published.games.length > 0;
     app.innerHTML = `<div id="summary"></div>
     <section><h2>Schedule &amp; results</h2>
       <div class="toolbar">
-        ${editing ? "" : `<div class="seg" role="group" aria-label="Filter games">
+        <div class="seg" role="group" aria-label="Filter games">
           ${[["all", "All"], ["results", "Results"], ["upcoming", "Upcoming"], ["Home", "Home"], ["Away", "Away"]].map(([k, l]) => `<button data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}
-        </div>`}
+        </div>
         ${editable ? `<button class="editbtn${editing ? " on" : ""}" id="editToggle" aria-pressed="${editing}">${editing ? "Done editing" : "✎ Edit results"}</button>` : ""}
       </div>
       ${editing ? `<div class="editbar card">
-        <div><b>Enter final scores for games without a result.</b> The record updates as you type and is kept in this browser.
+        <div><b>Type scores right on each game's line.</b> Win or loss comes from the score; the record updates as you type and is kept in this browser until you save.
           <div class="small" id="pendingCount"></div></div>
         <div class="actions"><button class="primary" id="ghSave">Save to GitHub</button><button class="ghost" id="dlJson">Download file</button><button class="ghost" id="discard">Discard</button></div>
         <div id="editStatus" class="small status" aria-live="polite"></div></div>` : ""}
@@ -414,7 +421,7 @@
     const tog = $("#editToggle");
     if (tog) tog.addEventListener("click", () => {
       editing = !editing; render(true);
-      if (editing) { const first = app.querySelector(".game.editing"); if (first) first.scrollIntoView({ block: "center" }); }
+      if (editing) { const next = [...app.querySelectorAll(".game.editing")].find(r => !isPlayed(team.games[+r.dataset.i])); if (next) next.scrollIntoView({ block: "center" }); }
     });
     if (editing) {
       $("#ghSave").addEventListener("click", e => saveToGitHub(e.currentTarget));
