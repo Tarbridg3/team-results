@@ -1,0 +1,92 @@
+{
+ "teams": [
+  {
+   "id": "nashville-sc-2026",
+   "file": "data/teams/nashville-sc-2026.json",
+   "name": "Nashville SC",
+   "season": "2026",
+   "sport": "Soccer",
+   "league": "MLS"
+  },
+  {
+   "id": "one-knox-sc-2026",
+   "file": "data/teams/one-knox-sc-2026.json",
+   "name": "One Knox SC",
+   "season": "2026",
+   "sport": "Soccer",
+   "league": "USL League One"
+  },
+  {
+   "id": "arizona-state-sun-devils-2027",
+   "file": "data/teams/arizona-state-sun-devils-2027.json",
+   "name": "Arizona State Sun Devils",
+   "season": "2027",
+   "sport": "College Football",
+   "league": "Big 12"
+  },
+  {
+   "id": "tennessee-volunteers-2026",
+   "file": "data/teams/tennessee-volunteers-2026.json",
+   "name": "Tennessee Volunteers",
+   "season": "2026",
+   "sport": "College Football",
+   "league": "SEC"
+  },
+  {
+   "id": "tennessee-volunteers-2027",
+   "file": "data/teams/tennessee-volunteers-2027.json",
+   "name": "Tennessee Volunteers",
+   "season": "2027",
+   "sport": "College Football",
+   "league": "SEC"
+  },
+  {
+   "id": "vanderbilt-commodores-2026",
+   "file": "data/teams/vanderbilt-commodores-2026.json",
+   "name": "Vanderbilt Commodores",
+   "season": "2026",
+   "sport": "College Football",
+   "league": "SEC"
+  },
+  {
+   "id": "vanderbilt-commodores-2027",
+   "file": "data/teams/vanderbilt-commodores-2027.json",
+   "name": "Vanderbilt Commodores",
+   "season": "2027",
+   "sport": "College Football",
+   "league": "SEC"
+  },
+  {
+   "id": "washington-state-cougars-2026",
+   "file": "data/teams/washington-state-cougars-2026.json",
+   "name": "Washington State Cougars",
+   "season": "2026",
+   "sport": "College Football",
+   "league": "Pac-12"
+  },
+  {
+   "id": "washington-state-cougars-2027",
+   "file": "data/teams/washington-state-cougars-2027.json",
+   "name": "Washington State Cougars",
+   "season": "2027",
+   "sport": "College Football",
+   "league": "Pac-12"
+  },
+  {
+   "id": "arizona-diamondbacks-2026",
+   "file": "data/teams/arizona-diamondbacks-2026.json",
+   "name": "Arizona Diamondbacks",
+   "season": "2026",
+   "sport": "Baseball",
+   "league": "MLB"
+  },
+  {
+   "id": "seattle-mariners-2026",
+   "file": "data/teams/seattle-mariners-2026.json",
+   "name": "Seattle Mariners",
+   "season": "2026",
+   "sport": "Baseball",
+   "league": "MLB"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Results Tracker</title>
+<meta name="description" content="Season schedules, results, records and streaks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">Results<span>Tracker</span></a>
+  <label class="picker">
+    <span class="sr">Choose a team</span>
+    <select id="teamSelect" aria-label="Choose a team"></select>
+  </label>
+</header>
+
+<main id="app" aria-live="polite">
+  <p class="loading">Loading…</p>
+</main>
+
+<footer class="foot">
+  <p>Logos are trademarks of their respective clubs and schools. Built from the team results workbook.</p>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
