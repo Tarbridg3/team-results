@@ -24,18 +24,21 @@
   /* ---------- record rules ---------- */
   const fmtOf = t => t.recordFormat || (t.allowDraws ? "W-D-L" : "W-L");
   const isOTL = (t, g) => fmtOf(t) === "W-L-OTL" && g.result === "L" && !!g.decision;
-  const hasPoints = t => fmtOf(t) !== "W-L";
+  const hasPoints = t => fmtOf(t) === "W-D-L" || fmtOf(t) === "W-L-OTL";
+  // NFL-style W-L-T: a tie counts as half a win
+  const winPct = r => pct(r.W + 0.5 * r.D, r.GP);
+  const recText = (f, r) => f === "W-D-L" ? `${r.W}-${r.D}-${r.L}` : f === "W-L-OTL" ? `${r.W}-${r.L}-${r.OTL}` : f === "W-L-T" ? `${r.W}-${r.L}${r.D ? "-" + r.D : ""}` : `${r.W}-${r.L}`;
   function record(games, t) {
     const r = { W: 0, D: 0, L: 0, OTL: 0 };
     games.forEach(g => { if (!isPlayed(g)) return; if (isOTL(t, g)) r.OTL++; else r[g.result]++; });
     r.GP = r.W + r.D + r.L + r.OTL;
     const f = fmtOf(t);
-    r.text = f === "W-D-L" ? `${r.W}-${r.D}-${r.L}` : f === "W-L-OTL" ? `${r.W}-${r.L}-${r.OTL}` : `${r.W}-${r.L}`;
+    r.text = recText(f, r);
     r.pts = f === "W-D-L" ? r.W * (t.pointsForWin ?? 3) + r.D * (t.pointsForDraw ?? 1)
       : f === "W-L-OTL" ? r.W * (t.pointsForWin ?? 2) + r.OTL * (t.pointsForOTL ?? 1) : null;
     return r;
   }
-  const chipText = (t, g) => isOTL(t, g) ? "OTL" : g.result;
+  const chipText = (t, g) => isOTL(t, g) ? "OTL" : g.result === "D" && fmtOf(t) === "W-L-T" ? "T" : g.result;
 
   /* ---------- stats ---------- */
   function computeStats(t) {
@@ -88,7 +91,7 @@
   const dateText = g => g.date ? fmtDate(g.date) : (g.dateLabel || "TBD");
   const stat = (k, v, d = "") => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`;
   const gameLine = g => g ? `${scoreText(g)} ${g.opponent ? (g.site === "Away" ? "@ " : "vs. ") + esc(g.opponent) : ""} · ${esc(dateText(g))}` : "—";
-  const resultWord = (t, g) => g.result === "W" ? "Win" : g.result === "D" ? "Draw" : isOTL(t, g) ? (g.decision === "SO" ? "Shootout loss" : "Overtime loss") : "Loss";
+  const resultWord = (t, g) => g.result === "W" ? "Win" : g.result === "D" ? (fmtOf(t) === "W-L-T" ? "Tie" : "Draw") : isOTL(t, g) ? (g.decision === "SO" ? "Shootout loss" : "Overtime loss") : "Loss";
 
   function chartSVG(t) {
     const games = t.games.filter(g => isPlayed(g) && hasScore(g));
@@ -167,7 +170,7 @@
     return t.games.map(g => {
       if (g.stage === "Postseason" || !isPlayed(g)) return "";
       if (isOTL(t, g)) run.OTL++; else run[g.result]++;
-      return f === "W-D-L" ? `${run.W}-${run.D}-${run.L}` : f === "W-L-OTL" ? `${run.W}-${run.L}-${run.OTL}` : `${run.W}-${run.L}`;
+      return recText(f, run);
     });
   }
   function scheduleHTML() {
@@ -315,7 +318,7 @@
   /* ---------- render ---------- */
   function standingsHTML(t, s) {
     const st = t.standings; if (!st || !st.rows) return "";
-    const hockey = fmtOf(t) === "W-L-OTL";
+    const hockey = fmtOf(t) === "W-L-OTL", nfl = fmtOf(t) === "W-L-T";
     const rows = st.rows.map(r => ({ d: 0, otl: 0, adj: 0, ...r }));
     const byName = Object.fromEntries(rows.map(r => [r.team, r]));
     const self = byName[t.name];
@@ -326,12 +329,15 @@
       r.gp++; r.gf += g.oppScore; r.ga += g.teamScore;
       if (g.result === "L") r.w++; else if (g.result === "D") r.d++; else if (hockey && g.decision) r.otl++; else r.l++;
     });
-    rows.forEach(r => r.pts = (hockey ? 2 * r.w + r.otl : 3 * r.w + r.d) + r.adj);
-    rows.sort(hockey ? (a, b) => b.pts - a.pts || a.gp - b.gp || b.w - a.w
-                     : (a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+    rows.forEach(r => { r.pts = (hockey ? 2 * r.w + r.otl : 3 * r.w + r.d) + r.adj; r.pct = r.gp ? (r.w + 0.5 * r.d) / r.gp : 0; });
+    rows.sort(nfl ? (a, b) => b.pct - a.pct || b.w - a.w || (b.gf - b.ga) - (a.gf - a.ga)
+      : hockey ? (a, b) => b.pts - a.pts || a.gp - b.gp || b.w - a.w
+      : (a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
     const zone = k => (st.zones || []).find(z => k >= (z.from || 1) && k <= z.to);
-    const cols = hockey ? ["GP", "W", "L", "OTL", "PTS", "DIFF"] : ["P", "W", "D", "L", "GD", "PTS"];
-    const cells = r => hockey
+    const sign = v => (v > 0 ? "+" : "") + v;
+    const cols = nfl ? ["W", "L", "T", "PCT", "PF", "PA", "DIFF"] : hockey ? ["GP", "W", "L", "OTL", "PTS", "DIFF"] : ["P", "W", "D", "L", "GD", "PTS"];
+    const cells = r => nfl ? [r.w, r.l, r.d, `<b>${pct(r.w + 0.5 * r.d, r.gp)}</b>`, r.gf, r.ga, sign(r.gf - r.ga)]
+      : hockey
       ? [r.gp, r.w, r.l, r.otl, `<b>${r.pts}</b>`, (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga)]
       : [r.gp, r.w, r.d, r.l, (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga), `<b>${r.pts}</b>${r.adj ? "*" : ""}`];
     const asOf = fmtDate(st.asOf, { month: "short", day: "numeric", year: "numeric" });
@@ -352,11 +358,11 @@
     const label = t.scoreLabel || "Points";
     const chart = chartSVG(t);
     const splits = ["Home", "Away", "Neutral"].filter(k => s[k].GP || t.games.some(g => g.site === k));
-    const pill = f === "W-D-L" ? `${s.overall.pts} pts` : f === "W-L-OTL" ? `${s.overall.pts} pts · ${pct(s.overall.pts, 2 * s.overall.GP)} pts %` : `${pct(s.overall.W, s.overall.GP)} win %`;
+    const pill = f === "W-D-L" ? `${s.overall.pts} pts` : f === "W-L-OTL" ? `${s.overall.pts} pts · ${pct(s.overall.pts, 2 * s.overall.GP)} pts %` : `${winPct(s.overall)} win %`;
     const legend = `<span><i style="background:var(--win)"></i>Win</span><span><i style="background:var(--loss)"></i>Loss</span>`
-      + (f === "W-D-L" ? `<span><i style="background:var(--draw)"></i>Draw</span>` : "")
+      + (f === "W-D-L" || f === "W-L-T" ? `<span><i style="background:var(--draw)"></i>${f === "W-L-T" ? "Tie" : "Draw"}</span>` : "")
       + (f === "W-L-OTL" ? `<span><i style="background:var(--otl)"></i>OT/SO loss</span>` : "");
-    const mcols = f === "W-D-L" ? ["W", "D", "L"] : f === "W-L-OTL" ? ["W", "L", "OTL"] : ["W", "L"];
+    const mcols = f === "W-D-L" ? [["W","W"], ["D","D"], ["L","L"]] : f === "W-L-OTL" ? [["W","W"], ["L","L"], ["OTL","OTL"]] : f === "W-L-T" ? [["W","W"], ["L","L"], ["T","D"]] : [["W","W"], ["L","L"]];
     return {
       chart, html: `
     <div class="hero"><div class="hero-in">
@@ -388,9 +394,9 @@
 
     <section class="split">
       ${(() => { const monthsBlock = `<div><h2>Record by month</h2><div class="card tablewrap">${s.months.length ? `<table>
-        <thead><tr><th>Month</th>${mcols.map(c => `<th class="n">${c}</th>`).join("")}<th class="n">${pts ? "Pts" : "Win %"}</th><th class="n">${label} +/-</th></tr></thead>
-        <tbody>${s.months.map(m => `<tr><td>${m.label}</td>${mcols.map(c => `<td class="n">${m.r[c]}</td>`).join("")}<td class="n">${pts ? m.r.pts : pct(m.r.W, m.r.GP)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
-        <tr><td><b>Season</b></td>${mcols.map(c => `<td class="n"><b>${s.overall[c]}</b></td>`).join("")}<td class="n"><b>${pts ? s.overall.pts : pct(s.overall.W, s.overall.GP)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
+        <thead><tr><th>Month</th>${mcols.map(([c]) => `<th class="n">${c}</th>`).join("")}<th class="n">${pts ? "Pts" : "Win %"}</th><th class="n">${label} +/-</th></tr></thead>
+        <tbody>${s.months.map(m => `<tr><td>${m.label}</td>${mcols.map(([, k]) => `<td class="n">${m.r[k]}</td>`).join("")}<td class="n">${pts ? m.r.pts : winPct(m.r)}</td><td class="n">${m.pf}–${m.pa}</td></tr>`).join("")}
+        <tr><td><b>Season</b></td>${mcols.map(([, k]) => `<td class="n"><b>${s.overall[k]}</b></td>`).join("")}<td class="n"><b>${pts ? s.overall.pts : winPct(s.overall)}</b></td><td class="n"><b>${s.pf}–${s.pa}</b></td></tr>
         </tbody></table>` : `<p class="notes">No results entered yet — this fills in as games are played.</p>`}</div></div>`;
         const side = t.standings ? standingsHTML(t, s) : `<div><h2>About this season</h2><div class="card notes">${(t.notes || []).map(n => `<p>${esc(n)}</p>`).join("") || "<p>No notes.</p>"}</div></div>`;
         return t.standings ? side + monthsBlock : monthsBlock + side; })()}

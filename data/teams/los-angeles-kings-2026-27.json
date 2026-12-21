@@ -1281,87 +1281,87 @@
  ],
  "standings": {
   "title": "Pacific Division",
-  "asOf": "2026-12-17",
-  "source": "Hockey-Reference 2026-27 NHL standings, through games of Dec. 17, 2026",
+  "asOf": "2026-12-19",
+  "source": "Hockey-Reference 2026-27 NHL standings, through games of Dec. 19, 2026",
   "rows": [
    {
     "team": "Edmonton Oilers",
     "logo": "logos/nhl-logos/edmonton-oilers-2023-pres.webp",
-    "gp": 37,
-    "w": 25,
+    "gp": 38,
+    "w": 26,
     "l": 8,
-    "gf": 135,
-    "ga": 101,
+    "gf": 138,
+    "ga": 103,
     "otl": 4
    },
    {
     "team": "Vegas Golden Knights",
     "logo": "logos/nhl-logos/vegas-golden-knights-primary-2018.webp",
-    "gp": 35,
+    "gp": 36,
     "w": 19,
     "l": 8,
-    "gf": 122,
-    "ga": 107,
-    "otl": 8
-   },
-   {
-    "team": "Anaheim Ducks",
-    "logo": "logos/nhl-logos/anaheim-ducks-2025-pres.webp",
-    "gp": 36,
-    "w": 17,
-    "l": 16,
-    "gf": 133,
-    "ga": 134,
-    "otl": 3
+    "gf": 124,
+    "ga": 110,
+    "otl": 9
    },
    {
     "team": "San Jose Sharks",
     "logo": "logos/nhl-logos/san-jose-sharks-2009-pres.webp",
-    "gp": 38,
-    "w": 17,
+    "gp": 39,
+    "w": 18,
     "l": 18,
-    "gf": 110,
-    "ga": 145,
+    "gf": 112,
+    "ga": 146,
+    "otl": 3
+   },
+   {
+    "team": "Anaheim Ducks",
+    "logo": "logos/nhl-logos/anaheim-ducks-2025-pres.webp",
+    "gp": 37,
+    "w": 17,
+    "l": 17,
+    "gf": 135,
+    "ga": 137,
     "otl": 3
    },
    {
     "team": "Seattle Kraken",
     "logo": "logos/nhl-logos/seattle-kraken-2021-pres.webp",
-    "gp": 33,
+    "gp": 34,
     "w": 15,
     "l": 13,
-    "gf": 112,
-    "ga": 118,
-    "otl": 5
+    "gf": 116,
+    "ga": 123,
+    "otl": 6
    },
    {
     "team": "Calgary Flames",
     "logo": "logos/nhl-logos/calgary-flames-2021-pres-1.webp",
-    "gp": 36,
+    "gp": 37,
     "w": 14,
-    "l": 18,
-    "gf": 91,
-    "ga": 129,
+    "l": 19,
+    "gf": 92,
+    "ga": 133,
     "otl": 4
    },
    {
     "team": "Los Angeles Kings",
     "logo": "logos/nhl-logos/los-angeles-kings-2025-pres.webp",
-    "gp": 32,
+    "gp": 33,
     "w": 14,
     "l": 16,
-    "gf": 94,
-    "ga": 103,
-    "otl": 2
+    "gf": 99,
+    "ga": 109,
+    "otl": 3
    },
    {
     "team": "Vancouver Canucks",
     "logo": "logos/nhl-logos/vancouver-canucks-2020-pres.webp",
-    "gp": 37,
+    "gp": 38,
     "w": 7,
-    "l": 28,
-    "gf": 96,
-    "ga": 162,
+    "l": 29,
+    "gf": 97,
+    "ga": 164,
     "otl": 2
    }
   ]

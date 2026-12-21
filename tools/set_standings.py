@@ -6,7 +6,7 @@ Usage (from the site's top folder):
 
 rows.csv has a header row and one line per team, in any order:
     team,gp,w,d,l,otl,gf,ga,adj,pts
-- d is for soccer (draws), otl for hockey (overtime/shootout losses); leave the other blank or 0.
+- d is for soccer draws and NFL ties (a column named t also works), otl for hockey (overtime/shootout losses); leave the other blank or 0.
 - adj is a points deduction or bonus (e.g. -4); blank means 0.
 - pts is optional; if given, it is checked against the record (3W+D or 2W+OTL, plus adj).
 Team names must match the names already in the table (see the team's JSON file).
@@ -33,6 +33,7 @@ def main():
     st = doc.get("standings")
     if not st: sys.exit(f"{path} has no standings block")
     hockey = doc.get("recordFormat") == "W-L-OTL"
+    nfl = doc.get("recordFormat") == "W-L-T"     # ties go in the d column (a "t" column also works)
     old = {r["team"]: r for r in st["rows"]}
 
     new, errors = [], []
@@ -43,12 +44,12 @@ def main():
         r = dict(team=name, logo=old[name].get("logo"), gp=as_int(row.get("gp")), w=as_int(row.get("w")), l=as_int(row.get("l")),
                  gf=as_int(row.get("gf")), ga=as_int(row.get("ga")))
         if hockey: r["otl"] = as_int(row.get("otl"))
-        else: r["d"] = as_int(row.get("d"))
+        else: r["d"] = as_int(row.get("d") or row.get("t"))
         if as_int(row.get("adj")): r["adj"] = as_int(row.get("adj"))
         if r["w"] + r.get("d", 0) + r["l"] + r.get("otl", 0) != r["gp"]:
             errors.append(f"{name}: W+D+L+OTL doesn't equal GP")
         pts = (2 * r["w"] + r.get("otl", 0) if hockey else 3 * r["w"] + r.get("d", 0)) + r.get("adj", 0)
-        if row.get("pts") and as_int(row.get("pts")) != pts:
+        if row.get("pts") and not nfl and as_int(row.get("pts")) != pts:
             errors.append(f"{name}: points {row['pts']} don't match the record ({pts}); check for a deduction (adj)")
         new.append(r)
     names = [r["team"] for r in new]

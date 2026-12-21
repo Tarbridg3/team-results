@@ -48,10 +48,11 @@ def main():
     ap.add_argument("--logo", default=None)
     ap.add_argument("--score-label", default="Points", help="Goals, Runs, Points ...")
     ap.add_argument("--draws", default="no", help="yes if the sport has draws/ties (adds 3/1 points)")
+    ap.add_argument("--nfl", action="store_true", help="NFL-style W-L-T record: ties allowed, count as half a win, no points")
     ap.add_argument("--hockey", action="store_true", help="NHL-style W-L-OTL record: 2 pts per win, 1 per overtime/shootout loss")
     ap.add_argument("--note", action="append", default=[], help="a line for 'About this season' (repeatable)")
     a = ap.parse_args()
-    draws = a.draws.lower().startswith("y")
+    draws = a.draws.lower().startswith("y") or a.nfl
 
     games = []
     with open(a.csv, newline="", encoding="utf-8-sig") as f:
@@ -76,9 +77,9 @@ def main():
 
     tid = slug(f"{a.name}-{a.season}")
     doc = dict(id=tid, name=a.name, shortName=a.short, sport=a.sport, league=a.league, season=a.season,
-               allowDraws=draws, pointsForWin=3 if draws else (2 if a.hockey else None),
-               pointsForDraw=1 if draws else None,
-               recordFormat="W-L-OTL" if a.hockey else ("W-D-L" if draws else "W-L"),
+               allowDraws=draws, pointsForWin=3 if (draws and not a.nfl) else (2 if a.hockey else None),
+               pointsForDraw=1 if (draws and not a.nfl) else None,
+               recordFormat="W-L-T" if a.nfl else "W-L-OTL" if a.hockey else ("W-D-L" if draws else "W-L"),
                pointsForOTL=1 if a.hockey else None,
                scoreLabel=a.score_label, colors=dict(dark=a.dark, accent=a.accent),
                logo=a.logo or find_logo(a.name), notes=a.note, games=games)

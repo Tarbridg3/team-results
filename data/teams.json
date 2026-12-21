@@ -63,6 +63,14 @@
    "season": "2026-27",
    "sport": "Soccer",
    "league": "EFL Championship"
+  },
+  {
+   "id": "jacksonville-jaguars-2026",
+   "file": "data/teams/jacksonville-jaguars-2026.json",
+   "name": "Jacksonville Jaguars",
+   "season": "2026",
+   "sport": "Pro Football",
+   "league": "NFL"
   }
  ]
 }

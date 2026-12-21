@@ -594,8 +594,8 @@
  ],
  "standings": {
   "title": "Premier League",
-  "asOf": "2026-12-14",
-  "source": "Football Web Pages Premier League table, updated Dec. 14, 2026",
+  "asOf": "2026-12-20",
+  "source": "Football Web Pages Premier League table, updated Dec. 20, 2026",
   "zones": [
    {
     "to": 4,
@@ -612,203 +612,203 @@
   "rows": [
    {
     "team": "Arsenal",
-    "gp": 15,
-    "w": 10,
-    "d": 4,
+    "logo": "logos/pl-logos/arsenal.png",
+    "gp": 16,
+    "w": 11,
     "l": 1,
-    "gf": 25,
-    "ga": 12,
-    "logo": "logos/pl-logos/arsenal.png"
+    "gf": 28,
+    "ga": 14,
+    "d": 4
    },
    {
     "team": "Manchester City",
-    "gp": 15,
-    "w": 8,
-    "d": 4,
+    "logo": "logos/pl-logos/manchester-city.png",
+    "gp": 16,
+    "w": 9,
     "l": 3,
-    "gf": 30,
-    "ga": 20,
-    "logo": "logos/pl-logos/manchester-city.png"
+    "gf": 32,
+    "ga": 21,
+    "d": 4
    },
    {
     "team": "Brighton & Hove Albion",
-    "gp": 15,
-    "w": 8,
-    "d": 3,
+    "logo": "logos/pl-logos/brighton.png",
+    "gp": 16,
+    "w": 9,
     "l": 4,
-    "gf": 28,
+    "gf": 32,
     "ga": 11,
-    "logo": "logos/pl-logos/brighton.png"
+    "d": 3
    },
    {
     "team": "Liverpool",
-    "gp": 15,
-    "w": 7,
-    "d": 5,
+    "logo": "logos/pl-logos/liverpool.png",
+    "gp": 16,
+    "w": 8,
     "l": 3,
-    "gf": 21,
-    "ga": 15,
-    "logo": "logos/pl-logos/liverpool.png"
-   },
-   {
-    "team": "Brentford",
-    "gp": 15,
-    "w": 6,
-    "d": 7,
-    "l": 2,
-    "gf": 28,
-    "ga": 13,
-    "logo": "logos/pl-logos/brentford.png"
-   },
-   {
-    "team": "Hull City",
-    "gp": 15,
-    "w": 6,
-    "d": 6,
-    "l": 3,
-    "gf": 21,
-    "ga": 14,
-    "logo": "logos/pl-logos/hull-city.png"
+    "gf": 23,
+    "ga": 16,
+    "d": 5
    },
    {
     "team": "Leeds United",
-    "gp": 15,
-    "w": 6,
-    "d": 6,
-    "l": 3,
-    "gf": 19,
-    "ga": 12,
-    "logo": "logos/pl-logos/leeds-united.png"
-   },
-   {
-    "team": "Chelsea",
-    "gp": 15,
+    "logo": "logos/pl-logos/leeds-united.png",
+    "gp": 16,
     "w": 7,
-    "d": 2,
-    "l": 6,
-    "gf": 30,
-    "ga": 27,
-    "logo": "logos/pl-logos/chelsea.png"
+    "l": 3,
+    "gf": 22,
+    "ga": 12,
+    "d": 6
    },
    {
-    "team": "Aston Villa",
-    "gp": 15,
-    "w": 5,
-    "d": 7,
+    "team": "Brentford",
+    "logo": "logos/pl-logos/brentford.png",
+    "gp": 16,
+    "w": 6,
     "l": 3,
-    "gf": 27,
-    "ga": 23,
-    "logo": "logos/pl-logos/aston-villa.png"
+    "gf": 29,
+    "ga": 17,
+    "d": 7
    },
    {
     "team": "Newcastle United",
-    "gp": 15,
-    "w": 6,
-    "d": 4,
+    "logo": "logos/pl-logos/newcastle.png",
+    "gp": 16,
+    "w": 7,
     "l": 5,
-    "gf": 21,
-    "ga": 20,
-    "logo": "logos/pl-logos/newcastle.png"
+    "gf": 25,
+    "ga": 21,
+    "d": 4
+   },
+   {
+    "team": "Hull City",
+    "logo": "logos/pl-logos/hull-city.png",
+    "gp": 16,
+    "w": 6,
+    "l": 4,
+    "gf": 22,
+    "ga": 16,
+    "d": 6
+   },
+   {
+    "team": "Chelsea",
+    "logo": "logos/pl-logos/chelsea.png",
+    "gp": 15,
+    "w": 7,
+    "l": 6,
+    "gf": 30,
+    "ga": 27,
+    "d": 2
    },
    {
     "team": "AFC Bournemouth",
-    "gp": 15,
+    "logo": "logos/pl-logos/bournemouth.png",
+    "gp": 16,
     "w": 6,
-    "d": 4,
     "l": 5,
-    "gf": 21,
-    "ga": 21,
-    "logo": "logos/pl-logos/bournemouth.png"
+    "gf": 22,
+    "ga": 22,
+    "d": 5
+   },
+   {
+    "team": "Aston Villa",
+    "logo": "logos/pl-logos/aston-villa.png",
+    "gp": 15,
+    "w": 5,
+    "l": 3,
+    "gf": 27,
+    "ga": 23,
+    "d": 7
    },
    {
     "team": "Tottenham Hotspur",
-    "gp": 15,
+    "logo": "logos/pl-logos/tottenham.png",
+    "gp": 16,
     "w": 5,
-    "d": 5,
-    "l": 5,
-    "gf": 16,
-    "ga": 15,
-    "logo": "logos/pl-logos/tottenham.png"
-   },
-   {
-    "team": "Everton",
-    "gp": 15,
-    "w": 4,
-    "d": 6,
-    "l": 5,
+    "l": 6,
     "gf": 17,
-    "ga": 21,
-    "logo": "logos/pl-logos/everton.png"
+    "ga": 17,
+    "d": 5
    },
    {
     "team": "Nottingham Forest",
-    "gp": 15,
-    "w": 3,
-    "d": 6,
+    "logo": "logos/pl-logos/nottingham-forest.png",
+    "gp": 16,
+    "w": 4,
     "l": 6,
-    "gf": 15,
-    "ga": 20,
-    "logo": "logos/pl-logos/nottingham-forest.png"
+    "gf": 17,
+    "ga": 21,
+    "d": 6
+   },
+   {
+    "team": "Everton",
+    "logo": "logos/pl-logos/everton.png",
+    "gp": 16,
+    "w": 4,
+    "l": 6,
+    "gf": 18,
+    "ga": 23,
+    "d": 6
    },
    {
     "team": "Coventry City",
-    "gp": 15,
+    "logo": "logos/pl-logos/coventry-city.png",
+    "gp": 16,
     "w": 5,
-    "d": 0,
     "l": 10,
-    "gf": 16,
-    "ga": 33,
-    "logo": "logos/pl-logos/coventry-city.png"
-   },
-   {
-    "team": "Fulham",
-    "gp": 15,
-    "w": 2,
-    "d": 7,
-    "l": 6,
-    "gf": 15,
-    "ga": 20,
-    "logo": "logos/pl-logos/fulham.png"
+    "gf": 17,
+    "ga": 34,
+    "d": 1
    },
    {
     "team": "Sunderland",
-    "gp": 15,
+    "logo": "logos/pl-logos/sunderland.png",
+    "gp": 16,
     "w": 3,
-    "d": 4,
     "l": 8,
-    "gf": 12,
-    "ga": 23,
-    "logo": "logos/pl-logos/sunderland.png"
+    "gf": 14,
+    "ga": 25,
+    "d": 5
    },
    {
-    "team": "Ipswich Town",
-    "gp": 15,
-    "w": 3,
-    "d": 3,
-    "l": 9,
-    "gf": 18,
-    "ga": 31,
-    "logo": "logos/pl-logos/ipswich.png"
-   },
-   {
-    "team": "Manchester United",
-    "gp": 15,
+    "team": "Fulham",
+    "logo": "logos/pl-logos/fulham.png",
+    "gp": 16,
     "w": 2,
-    "d": 5,
-    "l": 8,
-    "gf": 19,
-    "ga": 32,
-    "logo": "logos/pl-logos/manchester-united.png"
+    "l": 7,
+    "gf": 15,
+    "ga": 23,
+    "d": 7
    },
    {
     "team": "Crystal Palace",
-    "gp": 15,
+    "logo": "logos/pl-logos/crystal-palace.png",
+    "gp": 16,
     "w": 3,
-    "d": 2,
     "l": 10,
-    "gf": 20,
-    "ga": 36,
-    "logo": "logos/pl-logos/crystal-palace.png"
+    "gf": 22,
+    "ga": 38,
+    "d": 3
+   },
+   {
+    "team": "Ipswich Town",
+    "logo": "logos/pl-logos/ipswich.png",
+    "gp": 16,
+    "w": 3,
+    "l": 10,
+    "gf": 18,
+    "ga": 35,
+    "d": 3
+   },
+   {
+    "team": "Manchester United",
+    "logo": "logos/pl-logos/manchester-united.png",
+    "gp": 16,
+    "w": 2,
+    "l": 9,
+    "gf": 21,
+    "ga": 35,
+    "d": 5
    }
   ]
  }

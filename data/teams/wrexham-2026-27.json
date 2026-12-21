@@ -714,8 +714,8 @@
  ],
  "standings": {
   "title": "EFL Championship",
-  "asOf": "2026-12-13",
-  "source": "Football Web Pages Championship table, updated Dec. 13, 2026",
+  "asOf": "2026-12-19",
+  "source": "Football Web Pages Championship table, updated Dec. 19, 2026",
   "zones": [
    {
     "to": 2,
@@ -738,244 +738,244 @@
   "rows": [
    {
     "team": "Middlesbrough",
-    "gp": 21,
-    "w": 12,
-    "d": 6,
+    "logo": "logos/pl-logos/middlesbrough.png",
+    "gp": 22,
+    "w": 13,
     "l": 3,
-    "gf": 40,
+    "gf": 41,
     "ga": 24,
-    "logo": "logos/pl-logos/middlesbrough.png"
+    "d": 6
    },
    {
     "team": "Wolverhampton Wanderers",
-    "gp": 21,
+    "logo": "logos/pl-logos/wolves.png",
+    "gp": 22,
     "w": 12,
-    "d": 6,
-    "l": 3,
-    "gf": 37,
-    "ga": 21,
-    "logo": "logos/pl-logos/wolves.png"
-   },
-   {
-    "team": "Stoke City",
-    "gp": 21,
-    "w": 13,
-    "d": 2,
-    "l": 6,
-    "gf": 29,
-    "ga": 22,
-    "logo": "logos/pl-logos/stoke-city.png"
+    "l": 4,
+    "gf": 38,
+    "ga": 24,
+    "d": 6
    },
    {
     "team": "West Bromwich Albion",
-    "gp": 21,
-    "w": 11,
-    "d": 6,
+    "logo": "logos/pl-logos/west-bromwich-albion.png",
+    "gp": 22,
+    "w": 12,
     "l": 4,
-    "gf": 32,
+    "gf": 34,
     "ga": 20,
-    "logo": "logos/pl-logos/west-bromwich-albion.png"
+    "d": 6
+   },
+   {
+    "team": "Stoke City",
+    "logo": "logos/pl-logos/stoke-city.png",
+    "gp": 22,
+    "w": 13,
+    "l": 6,
+    "gf": 32,
+    "ga": 25,
+    "d": 3
    },
    {
     "team": "Birmingham City",
-    "gp": 21,
+    "logo": "logos/pl-logos/birmingham.png",
+    "gp": 22,
     "w": 10,
-    "d": 6,
-    "l": 5,
+    "l": 6,
     "gf": 37,
-    "ga": 24,
-    "logo": "logos/pl-logos/birmingham.png"
-   },
-   {
-    "team": "Swansea City",
-    "gp": 21,
-    "w": 10,
-    "d": 4,
-    "l": 7,
-    "gf": 34,
-    "ga": 27,
-    "logo": "logos/pl-logos/swansea-city.png"
+    "ga": 26,
+    "d": 6
    },
    {
     "team": "Southampton",
-    "gp": 21,
-    "w": 10,
+    "logo": "logos/pl-logos/southampton.png",
+    "gp": 22,
+    "w": 11,
+    "l": 5,
+    "gf": 40,
+    "ga": 27,
     "d": 6,
-    "l": 5,
-    "gf": 37,
-    "ga": 25,
-    "adj": -4,
-    "logo": "logos/pl-logos/southampton.png"
+    "adj": -4
    },
    {
-    "team": "Sheffield United",
-    "gp": 21,
-    "w": 8,
-    "d": 8,
-    "l": 5,
-    "gf": 33,
-    "ga": 24,
-    "logo": "logos/pl-logos/sheffield-united.png"
-   },
-   {
-    "team": "Queens Park Rangers",
-    "gp": 21,
-    "w": 8,
-    "d": 8,
-    "l": 5,
-    "gf": 30,
-    "ga": 24,
-    "logo": "logos/pl-logos/queens-park-rangers.png"
+    "team": "Swansea City",
+    "logo": "logos/pl-logos/swansea-city.png",
+    "gp": 22,
+    "w": 10,
+    "l": 7,
+    "gf": 35,
+    "ga": 28,
+    "d": 5
    },
    {
     "team": "West Ham United",
-    "gp": 21,
-    "w": 8,
-    "d": 7,
-    "l": 6,
-    "gf": 42,
-    "ga": 28,
-    "logo": "logos/pl-logos/west-ham.png"
-   },
-   {
-    "team": "Bolton Wanderers",
-    "gp": 21,
+    "logo": "logos/pl-logos/west-ham.png",
+    "gp": 22,
     "w": 9,
-    "d": 3,
-    "l": 9,
-    "gf": 32,
-    "ga": 37,
-    "logo": null
+    "l": 6,
+    "gf": 44,
+    "ga": 28,
+    "d": 7
    },
    {
     "team": "Norwich City",
-    "gp": 21,
-    "w": 8,
-    "d": 5,
+    "logo": "logos/pl-logos/norwich-city.png",
+    "gp": 22,
+    "w": 9,
     "l": 8,
-    "gf": 41,
-    "ga": 32,
-    "logo": "logos/pl-logos/norwich-city.png"
+    "gf": 44,
+    "ga": 33,
+    "d": 5
+   },
+   {
+    "team": "Sheffield United",
+    "logo": "logos/pl-logos/sheffield-united.png",
+    "gp": 22,
+    "w": 8,
+    "l": 6,
+    "gf": 33,
+    "ga": 26,
+    "d": 8
+   },
+   {
+    "team": "Queens Park Rangers",
+    "logo": "logos/pl-logos/queens-park-rangers.png",
+    "gp": 22,
+    "w": 8,
+    "l": 6,
+    "gf": 31,
+    "ga": 26,
+    "d": 8
    },
    {
     "team": "Wrexham",
-    "gp": 21,
-    "w": 7,
-    "d": 8,
+    "logo": "logos/pl-logos/wrexham.png",
+    "gp": 22,
+    "w": 8,
     "l": 6,
-    "gf": 24,
-    "ga": 23,
-    "logo": "logos/pl-logos/wrexham.png"
+    "gf": 26,
+    "ga": 24,
+    "d": 8
+   },
+   {
+    "team": "Bolton Wanderers",
+    "logo": null,
+    "gp": 22,
+    "w": 9,
+    "l": 10,
+    "gf": 34,
+    "ga": 40,
+    "d": 3
    },
    {
     "team": "Portsmouth",
-    "gp": 21,
+    "logo": "logos/pl-logos/portsmouth.png",
+    "gp": 22,
     "w": 8,
-    "d": 5,
-    "l": 8,
+    "l": 9,
     "gf": 23,
-    "ga": 23,
-    "logo": "logos/pl-logos/portsmouth.png"
+    "ga": 24,
+    "d": 5
    },
    {
     "team": "Blackburn Rovers",
-    "gp": 21,
+    "logo": "logos/pl-logos/blackburn-rovers.png",
+    "gp": 22,
     "w": 8,
-    "d": 5,
-    "l": 8,
-    "gf": 29,
-    "ga": 31,
-    "logo": "logos/pl-logos/blackburn-rovers.png"
+    "l": 9,
+    "gf": 31,
+    "ga": 34,
+    "d": 5
    },
    {
     "team": "Cardiff City",
-    "gp": 21,
-    "w": 6,
-    "d": 7,
+    "logo": null,
+    "gp": 22,
+    "w": 7,
     "l": 8,
-    "gf": 36,
-    "ga": 40,
-    "logo": null
+    "gf": 40,
+    "ga": 41,
+    "d": 7
    },
    {
     "team": "Charlton Athletic",
-    "gp": 21,
+    "logo": "logos/pl-logos/charlton.png",
+    "gp": 22,
     "w": 6,
-    "d": 6,
     "l": 9,
-    "gf": 21,
-    "ga": 30,
-    "logo": "logos/pl-logos/charlton.png"
+    "gf": 22,
+    "ga": 31,
+    "d": 7
    },
    {
     "team": "Millwall",
-    "gp": 21,
+    "logo": "logos/pl-logos/millwall.png",
+    "gp": 22,
     "w": 6,
-    "d": 5,
     "l": 10,
-    "gf": 29,
-    "ga": 35,
-    "logo": "logos/pl-logos/millwall.png"
+    "gf": 30,
+    "ga": 36,
+    "d": 6
    },
    {
     "team": "Lincoln City",
-    "gp": 21,
+    "logo": null,
+    "gp": 22,
     "w": 5,
-    "d": 5,
     "l": 11,
-    "gf": 21,
-    "ga": 36,
-    "logo": null
-   },
-   {
-    "team": "Bristol City",
-    "gp": 21,
-    "w": 5,
-    "d": 4,
-    "l": 12,
-    "gf": 19,
+    "gf": 22,
     "ga": 37,
-    "logo": "logos/pl-logos/bristol-city.png"
-   },
-   {
-    "team": "Derby County",
-    "gp": 21,
-    "w": 4,
-    "d": 6,
-    "l": 11,
-    "gf": 19,
-    "ga": 36,
-    "logo": "logos/pl-logos/derby-county.png"
+    "d": 6
    },
    {
     "team": "Watford",
-    "gp": 21,
-    "w": 4,
-    "d": 5,
+    "logo": "logos/pl-logos/watford.png",
+    "gp": 22,
+    "w": 5,
     "l": 12,
-    "gf": 19,
-    "ga": 36,
-    "logo": "logos/pl-logos/watford.png"
+    "gf": 22,
+    "ga": 38,
+    "d": 5
+   },
+   {
+    "team": "Derby County",
+    "logo": "logos/pl-logos/derby-county.png",
+    "gp": 22,
+    "w": 4,
+    "l": 11,
+    "gf": 20,
+    "ga": 37,
+    "d": 7
+   },
+   {
+    "team": "Bristol City",
+    "logo": "logos/pl-logos/bristol-city.png",
+    "gp": 22,
+    "w": 5,
+    "l": 13,
+    "gf": 20,
+    "ga": 41,
+    "d": 4
    },
    {
     "team": "Burnley",
-    "gp": 21,
+    "logo": "logos/pl-logos/burnley.png",
+    "gp": 22,
     "w": 2,
-    "d": 10,
     "l": 9,
-    "gf": 27,
-    "ga": 40,
-    "logo": "logos/pl-logos/burnley.png"
+    "gf": 30,
+    "ga": 43,
+    "d": 11
    },
    {
     "team": "Preston North End",
-    "gp": 21,
+    "logo": "logos/pl-logos/preston-north-end.png",
+    "gp": 22,
     "w": 3,
-    "d": 5,
     "l": 13,
-    "gf": 21,
-    "ga": 37,
-    "logo": "logos/pl-logos/preston-north-end.png"
+    "gf": 22,
+    "ga": 38,
+    "d": 6
    }
   ],
   "footnote": "Southampton have had 4 points deducted."

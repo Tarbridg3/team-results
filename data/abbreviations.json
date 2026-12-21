@@ -141,5 +141,20 @@
  "Watford": "WAT",
  "West Bromwich Albion": "WBA",
  "West Ham United": "WHU",
- "Wolverhampton Wanderers": "WOL"
+ "Wolverhampton Wanderers": "WOL",
+ "Jacksonville Jaguars": "JAX",
+ "Cleveland Browns": "CLE",
+ "Denver Broncos": "DEN",
+ "New England Patriots": "NE",
+ "Cincinnati Bengals": "CIN",
+ "Philadelphia Eagles": "PHI",
+ "Houston Texans": "HOU",
+ "Indianapolis Colts": "IND",
+ "Baltimore Ravens": "BAL",
+ "Tennessee Titans": "TEN",
+ "New York Giants": "NYG",
+ "Chicago Bears": "CHI",
+ "Pittsburgh Steelers": "PIT",
+ "Dallas Cowboys": "DAL",
+ "Washington Commanders": "WAS"
 }
