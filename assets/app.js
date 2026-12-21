@@ -180,10 +180,12 @@
       : filter === "upcoming" ? !isPlayed(g)
       : g.site === filter);
     if (!rows.length) return `<p class="notes card">No games match this filter.</p>`;
+    if (filter === "results") rows.reverse();   // results tab: most recent game first
     let html = "", lastSeries = null, lastStage = null;
     rows.forEach(({ g, i, rec }) => {
       if (g.series && g.series !== lastSeries) { html += `<div class="series-h">Series starting ${esc(fmtDate(g.series, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</div>`; lastSeries = g.series; }
       if (g.stage === "Postseason" && lastStage !== "Postseason") html += `<div class="series-h">Postseason</div>`;
+      else if (filter === "results" && lastStage === "Postseason" && g.stage !== "Postseason") html += `<div class="series-h">Regular season</div>`;
       lastStage = g.stage;
       html += gameRow(g, i, rec);
     });
